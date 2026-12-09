@@ -6,7 +6,7 @@
 
 | 位置 | 结论 |
 | --- | --- |
-| `cg-onpage-fixes`（worktree，分支 `content-images-2026-10-22`） | 今天改的 137 个文件已在 `b930974` 上线。本地仍有 57 个文件与线上不同，差别只是上线时去掉的失效链接。`cursive-seo-redirect.caddy` 没有提交（Anysites 不读 Caddy 文件）。 |
+| `cg-onpage-fixes`（worktree，分支 `content-images-2026-10-22`） | 今天改的 137 个文件已在 `b930974` 上线。12-09 已把整个文件夹的文件同步到 `main`（`b5fef82`）；`main` 已删除的 42 个旧文件移到了 `../cursive-generator-archive-2026-12-09/`。只剩 `cursive-seo-redirect.caddy` 没提交（Anysites 不读 Caddy 文件）。这个 worktree 的 git 元数据仍停在 10-22，不要在这里提交。 |
 | `cursive-generator`（主 checkout） | 本地 `main` 停在 10-08 的 `fdcb2ab`，同一提交已以 `ed52e22` 推送；之后本地撤销的 "Add high-contrast showcase images" 也已以 `31c2820` 在 GitHub 上。工作区约 246 个文件是 9-27、9-30、10-11 的旧改动（favicon、共享布局、首页 house-ad 实验），已被 `main` 后续提交取代，**不要推送**。真正从未推送过的只有 3 篇博客草稿和 `scripts/apply-site-layout.mjs`（见下文）。 |
 | 本地分支 | `layout-fixes`、`onpage-fixes`、`content-images`、`consolidation-on-main`、`font/ctg-everly-script` 的提交都已在 GitHub。 |
 | `saas`（另一个仓库） | 上次推送（10-11）后只改了 `.env`，属于密钥文件，不应提交。 |
@@ -16,11 +16,7 @@
 - [ ] **决定 `/cursive-text-generator.html` 的去留。** 今天的改动把站内指向它的链接都改成了首页，并把它移出了 sitemap，但页面仍然在线（200），没有 301，成了没有内链的孤立页。这与 11-17 的 "Restore cursive-text-generator.html as a standalone page" 方向相反。二选一：
   - 合并到首页：在 `../cloudflare-redirects/cloudflare-bulk-redirects.csv` 加一行 `/cursive-text-generator.html → /`（301），再到 Cloudflare 后台导入列表 `ctg_redirects`。Anysites 不读 `_redirects` 和 Caddyfile。
   - 保留独立页：恢复首页、`cursive-font-generator.html`、`blog/cursive-alphabet-chart/` 里的链接和 sitemap 条目。
-- [ ] **提交新 URL 收录。** `indexnow-urls.txt` 自 10-22 后没有更新。加入今天新上线的 URL，然后运行 `npm run indexnow`，并在 GSC 重新提交 sitemap：
-  - 18 个字母页：`/cursive-letters/{d,f,g,h,i,l,m,n,o,p,q,s,t,u,v,x,y,z}-in-cursive/`
-  - `/words/` 和 7 个单词页：`blessed`、`faith`、`family`、`happy-birthday`、`i-love-you`、`merry-christmas`、`thank-you`（`/words/<词>-in-cursive/`）
-  - `/cursive-tattoo-font.html`、`/wedding-cursive-font-generator.html`、`/cursive-numbers-generator.html`、`/cursive-font-for-instagram-tiktok.html`
-- [ ] **同步或弃用 `cg-onpage-fixes`。** 本地那 57 个文件还带着失效链接，从这里再推送会把链接带回来。用 `main` 的版本覆盖本地，或者不再使用这个 worktree。
+- [ ] **在 GSC 重新提交 sitemap。** IndexNow 已于 12-09 完成：今天改动的 45 个 URL 已被 api.indexnow.org 和 Bing 接受，`indexnow-urls.txt` 已在 `b5fef82` 补上这些 URL。Google 不读 IndexNow，还需要在 Search Console 重新提交 `https://www.cursive-text-generator.net/sitemap.xml`，并对 18 个新字母页和 `/words/` 请求编入索引。
 
 ## P1：上线时去掉的链接（目标页补齐后再加回）
 
