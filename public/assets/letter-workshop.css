@@ -1,0 +1,40 @@
+/* Letter tutorial additions. */
+.letter-workshop {
+  margin-block: 2rem;
+}
+
+.letter-drill-table {
+  margin-block: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid #cfdcd1;
+  border-radius: 12px;
+}
+
+.letter-drill-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.letter-drill-table caption {
+  padding: .8rem 1rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.letter-drill-table :is(th, td) {
+  padding: .65rem 1rem;
+  border-top: 1px solid #dce6df;
+  vertical-align: top;
+}
+
+.letter-drill-table thead {
+  background: #e9f1ea;
+  color: #19382d;
+}
+
+@media (max-width: 540px) {
+  .letter-drill-table :is(th, td) {
+    padding: .55rem .6rem;
+  }
+}
