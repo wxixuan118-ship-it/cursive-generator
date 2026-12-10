@@ -27,6 +27,7 @@
 
 ## P1：未完成的内容
 
+- [ ] **重写 12-10 撤下的 11 个薄页面。** 数字页、婚礼页、Instagram/TikTok 页、`/words/` 和 7 个单词页已在 `ee0a768` 移到 `drafts/thin-pages-2026-12/`，线上现在是 404。按该目录 README 里的门槛重写后再上线；Instagram/TikTok 页建议不再单独上线。
 - [ ] **3 篇博客草稿（11-15，从未提交）。** 位于本地 `cursive-generator/scripts/blog/posts/`：`how-to-write-in-cursive`、`fancy-cursive-fonts`、`cursive-tattoo-font`（各有 `.html` 和 `.json`），线上是 404。先把这 6 个文件移出 iCloud 目录或提交进仓库，写完后用 `npm run blog` 生成并发布。注意 `cursive-tattoo-font` 和今天上线的 `/cursive-tattoo-font.html` 工具页抢同一个关键词，需要换角度或换 slug。
 - [ ] **路线图第二批（见 `docs/seo-roadmap.md`）。** 纹身页和 TikTok 页今天已上线；签名、姓名、Discord 页面仍待核对，再决定更新还是新建。搜索量、竞争度、流量预估仍待数据验证。
 
