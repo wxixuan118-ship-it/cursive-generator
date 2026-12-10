@@ -1,0 +1,25 @@
+name: Content length
+
+# Every indexable page in public/ needs at least 650 words of body copy.
+# Pushing to main deploys right away, so this cannot stop a deploy: it marks the
+# commit red and emails the pusher. To block bad pages before they go live, open a
+# pull request (this check runs on it) or enable the pre-push hook:
+#   git config core.hooksPath .githooks
+
+on:
+  push:
+    paths: ["public/**", "scripts/check-content-length.py", "scripts/content-length-exempt.txt"]
+  pull_request:
+    paths: ["public/**", "scripts/check-content-length.py", "scripts/content-length-exempt.txt"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: No indexable page under 650 words
+        run: python3 scripts/check-content-length.py

@@ -1,0 +1,11 @@
+# Pages under public/ that may stay live below the 650-word minimum.
+# One path per line, relative to public/, then "# reason".
+# Only legal/trust pages and search-engine verification files belong here.
+# Content pages never do: expand them, move them to drafts/, or noindex them.
+
+about.html                              # trust page
+contact.html                            # trust page
+terms.html                              # legal page
+privacy.html                            # legal page
+yandex_07c4a0b3303706f9.html            # Yandex site verification
+startupranking1371659321218710.html     # StartupRanking verification

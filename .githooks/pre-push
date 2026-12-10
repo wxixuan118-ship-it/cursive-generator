@@ -1,0 +1,12 @@
+#!/bin/sh
+# Refuse to push when an indexable page in public/ has under 650 words.
+# Enable once per clone:  git config core.hooksPath .githooks
+# Skip in an emergency:   git push --no-verify
+root=$(git rev-parse --show-toplevel) || exit 1
+if [ -d "$root/public" ]; then
+  python3 "$root/scripts/check-content-length.py" || {
+    echo "pre-push: blocked. Fix the pages above before pushing (see scripts/check-content-length.py)." >&2
+    exit 1
+  }
+fi
+exit 0
