@@ -33,6 +33,7 @@
 
 ## P2：仓库和环境清理
 
+- [ ] **每个 clone 启用 650 词门槛的 pre-push hook：** `git config core.hooksPath .githooks`。推送到 `main` 会立即上线，CI（`content-length.yml`）只能事后标红，挡不住。
 - [ ] **把仓库移出 iCloud。** `~/Documents` 开了“优化 Mac 储存空间”，`.git` 里的文件被卸载到云端，本地 `git status` 等命令会卡住。把仓库重新 clone 到不同步的目录（例如 `~/dev`），或对文件夹设“始终保留在此 Mac 上”。
 - [ ] **弃用旧的 `cursive-generator` checkout。** 工作区是 9 月到 10 月的旧状态，不要从这里推送。先移出上面 3 篇草稿，再删除或归档。
 - [ ] `scripts/apply-site-layout.mjs`（9-27，本地未提交）：确认还有用就提交，否则删除。

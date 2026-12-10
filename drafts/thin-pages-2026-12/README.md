@@ -17,7 +17,7 @@
 按 `docs/seo-audit-90-day-plan.md` 的新页面门槛重写：
 
 - 用共享布局（头部、页脚、GA4、结构化数据）。
-- 正文不少于 600 词，且不是套模板换词。
+- 正文不少于 650 词（`python3 scripts/check-content-length.py` 通过），且不是套模板换词。
 - 至少 1 张原创图。
 - `onpage-audit` 不低于 95 分。
 - 至少 3 个正文内链指向它。
