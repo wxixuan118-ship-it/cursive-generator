@@ -59,7 +59,14 @@ def main():
             rel = os.path.relpath(path, SITE_DIR)
             html = open(path, encoding="utf-8", errors="ignore").read()
             if 'http-equiv="refresh"' in html.lower():
-                problems.append(f"{rel}: meta-refresh stub; delete it and add the redirect to redirects/redirects.csv")
+                # Fallback stub, allowed only while the host does not run nginx.conf (it is
+                # then the only thing answering this URL). It must agree with the table.
+                m = re.search(r'http-equiv="refresh"\s+content="0;\s*url=([^"]+)"', html, re.I)
+                src = url_path(rel)
+                if src not in redirect_src:
+                    problems.append(f"{rel}: meta-refresh stub with no row in redirects/redirects.csv")
+                elif not m or m.group(1) != redirect_src[src]:
+                    problems.append(f"{rel}: stub points to {m.group(1) if m else '?'}, table says {redirect_src[src]}")
                 continue
             for href in set(re.findall(r'href="(/[^"]*)"', html)):
                 if href.startswith("//"):
