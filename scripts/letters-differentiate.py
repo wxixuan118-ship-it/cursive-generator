@@ -22,9 +22,11 @@ import shutil
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# public/ is the only site tree: read and write served files there.
+SITE_DIR = os.path.join(ROOT, "public")
 SITE = "https://www.cursive-text-generator.net"
 HOOKS = os.path.join(ROOT, "scripts", "letters-hooks.json")
-FONT_SCRIPT = os.path.join(ROOT, "assets", "fonts", "ctg-everly-script", "CTGEverlyScript.otf")
+FONT_SCRIPT = os.path.join(SITE_DIR, "assets", "fonts", "ctg-everly-script", "CTGEverlyScript.otf")
 FONT_LABEL = "/System/Library/Fonts/Supplemental/Arial.ttf"
 IMG_DIR = "assets/letters"
 W, H = 1200, 630
@@ -32,9 +34,8 @@ CSS = ".letter-figure{margin:18px 0 26px}.letter-figure img{display:block;width:
 
 
 def mirror(rel):
-    dst = os.path.join(ROOT, "public", rel)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(os.path.join(ROOT, rel), dst)
+    """No-op: files are written straight into public/ (kept so call sites stay simple)."""
+    return None
 
 
 def fit(draw, text, size, max_w, floor=48):
@@ -69,8 +70,8 @@ def render(letter, name):
     dom = "cursive-text-generator.net"
     d.text((W - 72 - d.textlength(dom, font=label), H - 64), dom, font=label, fill="#5d6a63")
     rel = f"{IMG_DIR}/{L}-in-cursive.png"
-    os.makedirs(os.path.join(ROOT, IMG_DIR), exist_ok=True)
-    img.save(os.path.join(ROOT, rel), optimize=True)
+    os.makedirs(os.path.join(SITE_DIR, IMG_DIR), exist_ok=True)
+    img.save(os.path.join(SITE_DIR, rel), optimize=True)
     mirror(rel)
     return rel
 
@@ -83,7 +84,7 @@ def main():
         h = hooks[L]
         U = L.upper()
         rel = f"cursive-letters/{L}-in-cursive/index.html"
-        path = os.path.join(ROOT, rel)
+        path = os.path.join(SITE_DIR, rel)
         s = open(path, encoding="utf-8").read()
         e = lambda t: html.escape(t, quote=True)
 

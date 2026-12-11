@@ -784,7 +784,7 @@ const pages = {
 };
 
 // ── Validate every configured style id against the live engine ────────────────
-const engineSrc = fs.readFileSync(path.join(root, 'assets', 'style-engine.js'), 'utf8');
+const engineSrc = fs.readFileSync(path.join(root, 'public', 'assets', 'style-engine.js'), 'utf8');
 const sandbox = { window: {} };
 vm.createContext(sandbox);
 vm.runInContext(engineSrc, sandbox);
@@ -807,7 +807,7 @@ const ownFiles = new Set(Object.values(pages).map((p) => p.file));
 const others = fs.readdirSync(root)
   .filter((f) => f.endsWith('.html') && !ownFiles.has(f))
   .flatMap((f) => {
-    const m = fs.readFileSync(path.join(root, f), 'utf8').match(/data-style-ids="([^"]+)"/);
+    const m = fs.readFileSync(path.join(root, 'public', f), 'utf8').match(/data-style-ids="([^"]+)"/);
     return m ? [[f, m[1].split(',')]] : [];
   });
 const all = [...Object.entries(pages).map(([k, p]) => [k, p.ids.split(',')]), ...others];
@@ -824,7 +824,6 @@ for (const key of ownKeys) {
 
 for (const p of Object.values(pages)) {
   const html = renderClusterPage(p);
-  fs.writeFileSync(path.join(root, p.file), html);
   fs.writeFileSync(path.join(root, 'public', p.file), html);
 }
-console.log(`Built ${Object.keys(pages).length} style cluster pages in root and public mirror.`);
+console.log(`Built ${Object.keys(pages).length} style cluster pages in public/.`);

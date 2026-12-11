@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { root, DOMAIN, stripTags } from './lib.mjs';
+import { root, SITE_DIR, DOMAIN, stripTags } from './lib.mjs';
 
 const AUDIT = path.join(os.homedir(), '.claude/skills/onpage-audit/scripts/onpage_audit.py');
 const args = process.argv.slice(2);
@@ -24,7 +24,7 @@ if (!from.length) { console.error('usage: neighbour-scores.mjs --from a.html,b.h
 const scores = {};
 for (const entry of from) {
   const [file, kwOverride] = entry.split('=');
-  const html = fs.readFileSync(path.join(root, file), 'utf8');
+  const html = fs.readFileSync(path.join(SITE_DIR, file), 'utf8');
   const h1 = stripTags(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '');
   // Prefer the page's own config keyword when the page came out of this pipeline.
   const cfgPath = path.join(root, 'scripts', 'page-configs', file.replace(/\.html$/, '.json'));
@@ -34,7 +34,7 @@ for (const entry of from) {
   const cut = fromH1.findIndex((w) => /\d/.test(w) || /^[-–—]$/.test(w));     // "300+", "-" tails
   const keyword = (kwOverride || cfgKw || (cut === -1 ? fromH1 : fromH1.slice(0, cut)).join(' ')).trim().toLowerCase();
   const out = path.join(os.tmpdir(), `nb-${file}.json`);
-  spawnSync('python3', [AUDIT, path.join(root, file), '-k', keyword, '--url', `${DOMAIN}/${file}`, '--json', out, '--quiet-ngrams'], { encoding: 'utf8' });
+  spawnSync('python3', [AUDIT, path.join(SITE_DIR, file), '-k', keyword, '--url', `${DOMAIN}/${file}`, '--json', out, '--quiet-ngrams'], { encoding: 'utf8' });
   scores[file] = { keyword, score: JSON.parse(fs.readFileSync(out, 'utf8')).score };
 }
 if (opt('--save')) fs.writeFileSync(opt('--save'), JSON.stringify(scores, null, 2));

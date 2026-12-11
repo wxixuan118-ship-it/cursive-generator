@@ -1,4 +1,4 @@
-# Pages retired from the served tree (public/) on 2026-09-21 — source kept in the repo root.
+# Pages retired from the served tree (public/) on 2026-09-21 — source kept in drafts/unpublished-root-2026-12/.
 # Search Console listed all of these as 'Discovered – currently not indexed', never crawled.
 # They return 404 on purpose. Do NOT mirror them back into public/, sitemap.xml, sitemap.html,
 # indexnow-urls.txt or assets/navigation.js without deciding to re-launch them.

@@ -26,6 +26,8 @@ import sys
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# public/ is the only site tree: read and write served files there.
+SITE_DIR = os.path.join(ROOT, "public")
 SITE = "https://www.cursive-text-generator.net"
 LAYOUT = os.path.join(ROOT, "scripts", "nation-page-layout.html")
 CONTENT_DIR = os.path.join(ROOT, "scripts", "nation-pages-content")
@@ -38,7 +40,7 @@ TODAY = date.today().isoformat()
 # cursive font, so every page carries an image no other page has. Rendered
 # with Pillow; the font joins on fixed baseline entry/exit points, so it needs
 # no OpenType shaping. Requires Pillow (pip install pillow).
-FONT_SCRIPT = os.path.join(ROOT, "assets", "fonts", "ctg-everly-script", "CTGEverlyScript.otf")
+FONT_SCRIPT = os.path.join(SITE_DIR, "assets", "fonts", "ctg-everly-script", "CTGEverlyScript.otf")
 FONT_LABEL = "/System/Library/Fonts/Supplemental/Arial.ttf"
 IMG_DIR = "assets/nations"
 IMG_W, IMG_H = 1200, 630
@@ -147,7 +149,7 @@ def render_image(p):
     d.text((72, IMG_H - 64), "Handwritten in CTG Everly Script", font=label, fill="#5d6a63")
     dom = "cursive-text-generator.net"
     d.text((IMG_W - 72 - d.textlength(dom, font=label), IMG_H - 64), dom, font=label, fill="#5d6a63")
-    out = os.path.join(ROOT, rel)
+    out = os.path.join(SITE_DIR, rel)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     img.save(out, optimize=True)
     mirror(rel)
@@ -167,10 +169,8 @@ def write(path, text):
 
 
 def mirror(rel):
-    src = os.path.join(ROOT, rel)
-    dst = os.path.join(ROOT, "public", rel)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
+    """No-op: files are written straight into public/ (kept so call sites stay simple)."""
+    return None
 
 
 def slice_between(text, start, end, include_start=True):
@@ -313,7 +313,7 @@ def prune_retired():
     with open(RETIRED, encoding="utf-8") as f:
         gone = json.load(f)["slugs"] + ["nation"]
     for rel in ("sitemap.xml", "sitemap.html", "indexnow-urls.txt"):
-        path = os.path.join(ROOT, rel)
+        path = os.path.join(SITE_DIR, rel)
         t = read(path)
         for slug in gone:
             t = re.sub(rf"  <url>\n    <loc>{re.escape(SITE)}/{slug}-in-cursive/</loc>\n    <lastmod>[^<]*</lastmod>\n  </url>\n", "", t)
@@ -323,7 +323,7 @@ def prune_retired():
         mirror(rel)
     for slug in gone:
         for rel in (f"{slug}-in-cursive", f"{slug}-in-cursive.html", f"{IMG_DIR}/{slug}-in-cursive.png"):
-            for base in (ROOT, os.path.join(ROOT, "public")):
+            for base in (SITE_DIR,):
                 target = os.path.join(base, rel)
                 if os.path.isdir(target):
                     shutil.rmtree(target)
@@ -333,7 +333,7 @@ def prune_retired():
 
 def update_sitemap(pages):
     for rel in ("sitemap.xml",):
-        path = os.path.join(ROOT, rel)
+        path = os.path.join(SITE_DIR, rel)
         t = read(path)
         anchor = f"    <loc>{SITE}/ireland-in-cursive/</loc>\n"
         i = t.index(anchor)
@@ -350,7 +350,7 @@ def update_sitemap(pages):
 
 def update_indexnow(pages):
     rel = "indexnow-urls.txt"
-    path = os.path.join(ROOT, rel)
+    path = os.path.join(SITE_DIR, rel)
     lines = read(path).splitlines()
     anchor = f"{SITE}/ireland-in-cursive/"
     i = lines.index(anchor) + 1
@@ -363,7 +363,7 @@ def update_indexnow(pages):
 def update_html_sitemap(pages):
     """sitemap.html carries a <li> list of nation pages; extend it after Ireland."""
     rel = "sitemap.html"
-    path = os.path.join(ROOT, rel)
+    path = os.path.join(SITE_DIR, rel)
     t = read(path)
     anchor = '<li><a href="/ireland-in-cursive/">Ireland in Cursive</a></li>\n'
     i = t.index(anchor) + len(anchor)
@@ -394,8 +394,8 @@ def main():
     for p in pages:
         page_rel = f"{p['slug']}-in-cursive/index.html"
         stub_rel = f"{p['slug']}-in-cursive.html"
-        write(os.path.join(ROOT, page_rel), render_page(p, layout))
-        write(os.path.join(ROOT, stub_rel), render_stub(p))
+        write(os.path.join(SITE_DIR, page_rel), render_page(p, layout))
+        write(os.path.join(SITE_DIR, stub_rel), render_stub(p))
         mirror(page_rel)
         mirror(stub_rel)
 

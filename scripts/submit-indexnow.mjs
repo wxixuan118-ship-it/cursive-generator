@@ -8,7 +8,7 @@ const endpoints = [
   "https://www.bing.com/indexnow"
 ];
 
-const raw = await readFile(new URL("../indexnow-urls.txt", import.meta.url), "utf8");
+const raw = await readFile(new URL("../public/indexnow-urls.txt", import.meta.url), "utf8");
 const urlList = raw
   .split(/\r?\n/)
   .map((line) => line.trim())

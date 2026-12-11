@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderClusterPage } from '../lib/cluster-template.mjs';
-import { root, loadEngine, readConfig, writeMirrored, stripTags, countWords, phraseCount, lightTokens as contentTokens, variants, slugify } from './lib.mjs';
+import { SITE_DIR, loadEngine, readConfig, writeMirrored, stripTags, countWords, phraseCount, lightTokens as contentTokens, variants, slugify } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const cfg = readConfig(args.find((a) => !a.startsWith('--')) || '');
@@ -69,7 +69,7 @@ const links = cfg.links || [];
 if (links.length < 5) warn('links', `${links.length} internal links — need 5+ (audit green threshold)`);
 for (const [name, href] of links) {
   if (href === '/') continue;
-  const target = path.join(root, href.replace(/^\//, ''));
+  const target = path.join(SITE_DIR, href.replace(/^\//, ''));
   if (!href.startsWith('/') || !fs.existsSync(target)) warn('links', `"${href}" does not resolve to a file in the site root`);
   if (GENERIC.has((name || '').toLowerCase())) warn('links', `anchor "${name}" is generic`);
 }
@@ -78,7 +78,7 @@ if (!cfg.source || !/^https:\/\//.test(cfg.source.href || '')) warn('source', 'a
 // ---- figure
 if (!cfg.figure || !cfg.figure.src) warn('figure', 'run build-preview.mjs first (fills figure.src/width/height)');
 else {
-  if (!fs.existsSync(path.join(root, cfg.figure.src.replace(/^\//, '')))) warn('figure', `${cfg.figure.src} not found`);
+  if (!fs.existsSync(path.join(SITE_DIR, cfg.figure.src.replace(/^\//, '')))) warn('figure', `${cfg.figure.src} not found`);
   if (!hasAllWords(cfg.figure.alt)) warn('figure.alt', 'alt text should describe the picture and include the keyword');
 }
 

@@ -9,6 +9,8 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+// public/ is the only site tree: it is what gets deployed and served.
+export const SITE_DIR = path.join(root, 'public');
 export const DOMAIN = 'https://www.cursive-text-generator.net';
 export const CONFIG_DIR = path.join(root, 'scripts', 'page-configs');
 
@@ -22,7 +24,7 @@ const SKIP_PAGES = new Set([
 export function loadEngine() {
   const sandbox = { window: {} };
   vm.createContext(sandbox);
-  vm.runInContext(fs.readFileSync(path.join(root, 'assets', 'style-engine.js'), 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(SITE_DIR, 'assets', 'style-engine.js'), 'utf8'), sandbox);
   return sandbox.window.StyleEngine;
 }
 
@@ -88,10 +90,10 @@ export function slugify(keyword) {
 
 /** Every indexable tool/content page in the site root, with title/h1/slug. */
 export function sitePages() {
-  return fs.readdirSync(root)
+  return fs.readdirSync(SITE_DIR)
     .filter((f) => f.endsWith('.html') && !SKIP_PAGES.has(f) && !f.startsWith('yandex_') && !f.startsWith('startupranking'))
     .map((file) => {
-      const html = fs.readFileSync(path.join(root, file), 'utf8');
+      const html = fs.readFileSync(path.join(SITE_DIR, file), 'utf8');
       const h1 = stripTags(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i)?.[1] || '');
       const title = stripTags(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '');
       const mainMatch = html.match(/<main[\s\S]*?<\/main>/i);
@@ -105,9 +107,9 @@ export function sitePages() {
     });
 }
 
-/** Write a file to the site root and to the public/ mirror. */
+/** Write a file into public/, the served site tree. */
 export function writeMirrored(relPath, content) {
-  for (const base of [root, path.join(root, 'public')]) {
+  for (const base of [SITE_DIR]) {
     const target = path.join(base, relPath);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, content);

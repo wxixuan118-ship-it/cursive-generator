@@ -49,10 +49,9 @@ FONTS = [
             "woff2": "font-release/CTGEverlyScript-Regular.woff2",
         },
         # also normalise the copies the website serves
-        "mirror": ["font-release", "assets/fonts/ctg-everly-script",
-                   "public/assets/fonts/ctg-everly-script"],
+        "mirror": ["font-release", "public/assets/fonts/ctg-everly-script"],
         "page": SITE + "free-fonts/ctg-everly-script.html",
-        "generator": SITE + "cursive-text-generator.html",
+        "generator": SITE,
         "tagline": "A natural handwritten cursive with true letter joins",
         "short": ("Free handwritten cursive font with real contextual joins, "
                   "257 characters and full Latin-1 accents. OFL licensed, free "
@@ -98,13 +97,13 @@ FONTS = [
         "family": "CTG Signature Script",
         "file": "CTGSignatureScript",
         "src": {
-            "ttf": "assets/fonts/ctg-signature-script/CTGSignatureScript.ttf",
-            "otf": "assets/fonts/ctg-signature-script/CTGSignatureScript.otf",
-            "woff2": "assets/fonts/ctg-signature-script/CTGSignatureScript.woff2",
+            "ttf": "public/assets/fonts/ctg-signature-script/CTGSignatureScript.ttf",
+            "otf": "public/assets/fonts/ctg-signature-script/CTGSignatureScript.otf",
+            "woff2": "public/assets/fonts/ctg-signature-script/CTGSignatureScript.woff2",
         },
         "mirror": [],  # built by scripts/build-font.py with the same metadata
         "page": SITE + "free-fonts/ctg-signature-script.html",
-        "generator": SITE + "cursive-signature-generator.html",
+        "generator": SITE + "copy-and-paste-cursive-signature.html",
         "tagline": "An elegant signature script for names and logotypes",
         "short": ("Free signature-style cursive font for names, autographs, "
                   "logos and invitations. Full A-Z, a-z, numerals and "

@@ -116,14 +116,14 @@
 ### 第 1 周（12-10 → 12-16）：补数据，止血
 
 - [ ] 从 Search Console 导出近 3 个月的 Performance（按 query 和 page）和 Pages 索引报告，放到 `docs/gsc/`。记录基线：已索引页数、总展示、总点击、有展示的页面数。
-- [ ] 给 36 个缺 GA4 的页面补上代码。放进共享布局脚本，一次解决。
-- [ ] 把附录 B 的 301 加进 Cloudflare 列表 `ctg_redirects`，并把指向 404 的旧行改成直达最终页面。先从后台导出现有列表，和本地 CSV 对齐。
+- [x] 给缺 GA4 的页面补上代码（12-11，`scripts/ensure-site-chrome.mjs` 统一注入，`scripts/check-pages.py` 在 pre-push 和 CI 里把关，见 `docs/architecture.md`）。
+- [ ] 把附录 B 的 301 加进 Cloudflare 列表 `ctg_redirects`，并把指向 404 的旧行改成直达最终页面。12-11 已整理成 `redirects/redirects.csv`（232 行，无链、无 404 终点），**待在后台导入** `redirects/cloudflare-bulk-redirects.csv`（步骤见 `redirects/README.md`），导入后跑 `python3 scripts/redirects.py live`。
 - [x] 撤下 12-09 上线的 11 个薄页面（12-10 已完成，见发现 3）。
 - [x] `/cursive-letters/` 改成跳转到 `/cursive-letters-a-z.html` 的跳转页，29 个指向它的链接已改指 A–Z 页（12-10，`29f7a67`）。之后在 Cloudflare 补一条真正的 301。
 - [x] 修内链（12-10，`29f7a67`）：A–Z 页和练习纸页补齐 26 个字母链接；导航 "Fonts" 等指向 301 的链接改为最终 URL；去掉 1 个 404 链接。
 - [x] 补内链（12-10，`61ee558`）：字母表博客 1→30、纹身页 1→5、Instagram 博客 2→4、巴西页 2→8；首页加 A–Z 字母行；修好 9 处因删链接而断掉的句子。
 - [ ] 在 Search Console 重新提交 sitemap。
-- [ ] 做完"技术小项"里的前四项。
+- [ ] 做完"技术小项"里的前四项。12-11：404 页、删 `_redirects`/`_headers`、占位页改 301、样张页和扩展弹窗 noindex 已在仓库完成；占位页的 301 随 Cloudflare 列表导入生效；HTML 缓存规则待在后台配置（`docs/architecture.md` 第 7 节）。
 
 ### 第 2–4 周（12-17 → 01-06）：字母页改版，一次到位
 

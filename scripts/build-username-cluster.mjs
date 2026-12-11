@@ -15,7 +15,7 @@
 //      sample cards are stable between builds;
 //   3. draws the 1200x630 preview SVG from the page's own example usernames
 //      (assets/previews/<slug>.svg) and fills figure.src/width/height;
-//   4. renders the HTML into the site root and the public/ mirror.
+//   4. renders the HTML into public/.
 //
 // Audit, backlinks and sitemap registration are the same commands as the font
 // pipeline: scripts/new-page/{audit,inject-backlinks,register}.mjs.
@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { renderUsernamePage, esc, plain } from './lib/username-template.mjs';
-import { root, CONFIG_DIR, readConfig, writeMirrored, stripTags, countWords, phraseCount, contentTokens, variants, slugify } from './new-page/lib.mjs';
+import { root, SITE_DIR, CONFIG_DIR, readConfig, writeMirrored, stripTags, countWords, phraseCount, contentTokens, variants, slugify } from './new-page/lib.mjs';
 
 const args = process.argv.slice(2);
 const lintOnly = args.includes('--lint-only');
@@ -40,7 +40,7 @@ function loadEngine(seed) {
   const sandbox = { window: {} };
   vm.createContext(sandbox);
   vm.runInContext(`(function(){ var s = ${seed >>> 0} || 1; Math.random = function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; })();`, sandbox);
-  vm.runInContext(fs.readFileSync(path.join(root, 'assets', 'username-generator.js'), 'utf8'), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(SITE_DIR, 'assets', 'username-generator.js'), 'utf8'), sandbox);
   return sandbox.window.UsernameGenerator;
 }
 
@@ -135,7 +135,7 @@ function lint(cfg) {
   if (links.length < 5) warn('links', `${links.length} related-tool cards — need 5+`);
   const checkHref = (field, name, href) => {
     if (href === '/' || href.startsWith('#')) return;
-    if (!href.startsWith('/') || !fs.existsSync(path.join(root, href.replace(/^\//, '').replace(/\/$/, '/index.html')))) warn(field, `"${href}" does not resolve to a file in the site root`);
+    if (!href.startsWith('/') || !fs.existsSync(path.join(SITE_DIR, href.replace(/^\//, '').replace(/\/$/, '/index.html')))) warn(field, `"${href}" does not resolve to a file in the site root`);
     if (GENERIC.has((name || '').toLowerCase())) warn(field, `anchor "${name}" is generic`);
   };
   for (const [name, href] of links) checkHref('links', name, href);
@@ -194,7 +194,7 @@ for (const target of targets) {
   const { _configPath: _, _stats, ...toSave } = cfg;
   fs.writeFileSync(_configPath, JSON.stringify(toSave, null, 2) + '\n');
   writeMirrored(cfg.file, html);
-  report.written = [cfg.file, `public/${cfg.file}`, cfg.figure?.src];
+  report.written = [`public/${cfg.file}`, cfg.figure?.src];
   console.log(JSON.stringify(report, null, 2));
 }
 process.exit(failed ? 1 : 0);

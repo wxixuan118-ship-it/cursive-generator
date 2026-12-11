@@ -1,7 +1,7 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const root = process.cwd();
+const root = path.join(process.cwd(), "public");
 
 async function htmlFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });

@@ -11,9 +11,20 @@
 | 本地分支 | `layout-fixes`、`onpage-fixes`、`content-images`、`consolidation-on-main`、`font/ctg-everly-script` 的提交都已在 GitHub。 |
 | `saas`（另一个仓库） | 上次推送（10-11）后只改了 `.env`，属于密钥文件，不应提交。 |
 
+## 架构调整（2026-12-11，见 `docs/architecture.md`）
+
+已在仓库完成：`public/` 成为唯一源码树（根目录 445 个重复文件删除，76 个未发布文件移到 `drafts/unpublished-root-2026-12/`，所有构建脚本只写 `public/`）；跳转统一到 `redirects/redirects.csv`；删掉 65 个 meta-refresh 桩页、`public/public/`、`public/font-source/`、`public/font-release/`、`_redirects`、`_headers`、`Caddyfile`；补齐 GA4；`check-pages.py` + `redirects.py check` 进 pre-push 和 CI；导航分成字体工具和学草书两组；新 404 页；缓存清除 workflow。
+
+需要在 Cloudflare 后台做（合并到 `main` 之前先做第 1 项）：
+
+- [ ] 1. 导入 `redirects/cloudflare-bulk-redirects.csv` 到列表 `ctg_redirects`（替换全部条目），然后跑 `python3 scripts/redirects.py live`。
+- [ ] 2. 按 `docs/architecture.md` 第 7 节建 3 条 Cache Rules。
+- [ ] 3. 在 GitHub 仓库加 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ZONE_ID` 两个 secret，部署后自动清缓存。
+- [ ] 4. 上线后确认未知路径返回的是新 404 页；如果主机不用 `404.html`，在 Cloudflare 加 Custom Error 规则。
+
 ## P0：今天上线后的收尾
 
-- [ ] **决定 `/cursive-text-generator.html` 的去留。** 今天的改动把站内指向它的链接都改成了首页，并把它移出了 sitemap，但页面仍然在线（200），没有 301，成了没有内链的孤立页。这与 11-17 的 "Restore cursive-text-generator.html as a standalone page" 方向相反。二选一：
+- [x] **决定 `/cursive-text-generator.html` 的去留。** 12-11：按 90 天计划合并到首页，源文件在 `drafts/retired-2026-12-11/`，301 在 `redirects/redirects.csv`。 今天的改动把站内指向它的链接都改成了首页，并把它移出了 sitemap，但页面仍然在线（200），没有 301，成了没有内链的孤立页。这与 11-17 的 "Restore cursive-text-generator.html as a standalone page" 方向相反。二选一：
   - 合并到首页：在 `../cloudflare-redirects/cloudflare-bulk-redirects.csv` 加一行 `/cursive-text-generator.html → /`（301），再到 Cloudflare 后台导入列表 `ctg_redirects`。Anysites 不读 `_redirects` 和 Caddyfile。
   - 保留独立页：恢复首页、`cursive-font-generator.html`、`blog/cursive-alphabet-chart/` 里的链接和 sitemap 条目。
 - [ ] **在 GSC 重新提交 sitemap。** IndexNow 已于 12-09 完成：今天改动的 45 个 URL 已被 api.indexnow.org 和 Bing 接受，`indexnow-urls.txt` 已在 `b5fef82` 补上这些 URL。Google 不读 IndexNow，还需要在 Search Console 重新提交 `https://www.cursive-text-generator.net/sitemap.xml`，并对 18 个新字母页和 `/words/` 请求编入索引。
@@ -33,12 +44,12 @@
 
 ## P2：仓库和环境清理
 
-- [ ] **每个 clone 启用 650 词门槛的 pre-push hook：** `git config core.hooksPath .githooks`。推送到 `main` 会立即上线，CI（`content-length.yml`）只能事后标红，挡不住。
+- [ ] **每个 clone 启用 pre-push hook（650 词、页面检查、跳转表）：** `git config core.hooksPath .githooks`。推送到 `main` 会立即上线，CI（`site-checks.yml`）只能事后标红，挡不住。
 - [ ] **把仓库移出 iCloud。** `~/Documents` 开了“优化 Mac 储存空间”，`.git` 里的文件被卸载到云端，本地 `git status` 等命令会卡住。把仓库重新 clone 到不同步的目录（例如 `~/dev`），或对文件夹设“始终保留在此 Mac 上”。
 - [ ] **弃用旧的 `cursive-generator` checkout。** 工作区是 9 月到 10 月的旧状态，不要从这里推送。先移出上面 3 篇草稿，再删除或归档。
 - [ ] `scripts/apply-site-layout.mjs`（9-27，本地未提交）：确认还有用就提交，否则删除。
-- [ ] `cursive-seo-redirect.caddy`：Anysites 不读，P0 第一项决定后删除。
+- [x] `cursive-seo-redirect.caddy`：12-11 起跳转只认 `redirects/redirects.csv`，这个文件不在仓库里，在本地删除即可。
 - [ ] **PR #2 "Repair the live site's link tree"。** 从 10-05 开着，1 个提交、107 个文件，已落后 `main` 26 个提交。关闭，或 rebase 后重新审一遍。
 - [ ] **分支 `seo/fancy-text-generator-audit-fixes`。** 还有 1 个未合并的提交 `9f0d846`（9-12，8 个签名风格页）。9-22 的整合已经把签名页合并（`fancy-cursive-signature.html` 现在 301），确认不要后关闭。
 - [ ] **删除已合并或已被取代的远程分支：** `font/ctg-everly-script`（字体已在 `main`）、`seo/letters-a-z-hub`、`fix-sitemap-live-urls`、`fix-sitemap-minimal-xml`、`content-images-2026-10-22`、`layout-fixes-2026-10-22`、`onpage-fixes-2026-10-22`。
-- [ ] **删除误嵌套的 `public/public/`。** 里面有 10 个字体文件、约 6.3 MB，9-22 引入，和 `public/assets/fonts/` 重复。
+- [x] **删除误嵌套的 `public/public/`。**（12-11） 里面有 10 个字体文件、约 6.3 MB，9-22 引入，和 `public/assets/fonts/` 重复。

@@ -244,7 +244,7 @@ const pages = {
 };
 
 // ── Validate every configured theme id against the live engine ───────────────
-const engineSrc = fs.readFileSync(path.join(root, 'assets', 'pixel-engine.js'), 'utf8');
+const engineSrc = fs.readFileSync(path.join(root, 'public', 'assets', 'pixel-engine.js'), 'utf8');
 const sandbox = { window: {} };
 vm.createContext(sandbox);
 vm.runInContext(engineSrc, sandbox);
@@ -286,7 +286,6 @@ for (let i = 0; i < keys.length; i++) {
 
 for (const p of Object.values(pages)) {
   const html = renderPixelPage(p);
-  fs.writeFileSync(path.join(root, p.file), html);
   fs.writeFileSync(path.join(root, 'public', p.file), html);
 }
-console.log(`Built ${Object.keys(pages).length} pixel cluster pages in root and public mirror.`);
+console.log(`Built ${Object.keys(pages).length} pixel cluster pages in public/.`);

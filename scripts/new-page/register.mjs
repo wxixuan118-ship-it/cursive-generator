@@ -9,7 +9,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { root, DOMAIN, readConfig, writeMirrored } from './lib.mjs';
+import { SITE_DIR, DOMAIN, readConfig, writeMirrored } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const cfg = readConfig(args.find((a) => !a.startsWith('--')) || '');
@@ -17,7 +17,7 @@ const touch = (args[args.indexOf('--touch') + 1] || '').split(',').map((s) => s.
 const today = new Date().toISOString().slice(0, 10);
 const url = `${DOMAIN}/${cfg.file}`;
 
-let sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
+let sitemap = fs.readFileSync(path.join(SITE_DIR, 'sitemap.xml'), 'utf8');
 const actions = [];
 if (!sitemap.includes(`<loc>${url}</loc>`)) {
   sitemap = sitemap.replace('</urlset>', `  <url>\n    <loc>${url}</loc>\n    <lastmod>${today}</lastmod>\n  </url>\n</urlset>`);
@@ -30,7 +30,7 @@ for (const f of args.includes('--touch') ? touch : []) {
 }
 writeMirrored('sitemap.xml', sitemap);
 
-const queuePath = path.join(root, 'indexnow-urls.txt');
+const queuePath = path.join(SITE_DIR, 'indexnow-urls.txt');
 const queue = fs.readFileSync(queuePath, 'utf8');
 const wanted = [url, ...touch.map((f) => `${DOMAIN}/${f}`)].filter((u) => !queue.split(/\r?\n/).includes(u));
 if (wanted.length) {
