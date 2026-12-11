@@ -19,12 +19,14 @@ pre-push hook (`git config core.hooksPath .githooks`) and in CI (`.github/workfl
 
 ## 2. Redirects: one table, served by nginx
 
-> **Status 2026-12-11:** after the merge, Anysites kept serving `public/` in static mode and did
-> not build the `Dockerfile`, so `nginx.conf` is not running yet. Until the Anysites project is
-> switched to the Docker/container build (as fishcareai.com is), live 301s still come from the
-> Cloudflare list `ctg_redirects`, and four URLs are answered by meta-refresh fallback stubs
-> (`/cursive-letters/`, `/cursive-text-generator/`, `/cursive-text-generator.html`,
-> `/chrome-extension/`). Once nginx is live, delete those stubs.
+> **Status 2026-12-11:** the original Anysites project is static and ignores the `Dockerfile`.
+> A second Anysites project of type DOCKER (`cursive-text-generator-08c874.anysites.app`) builds
+> this repo's `Dockerfile`; there all 232 redirects, the 404 page, gzip and cache headers check out.
+> Until `www.cursive-text-generator.net` is moved to that project, live 301s still come from the
+> Cloudflare list `ctg_redirects`, and four meta-refresh fallback stubs in `public/` answer
+> `/cursive-letters/`, `/cursive-text-generator/`, `/cursive-text-generator.html` and
+> `/chrome-extension/` on the static project (the Dockerfile deletes them from the nginx image).
+> Cutover steps: `docs/TODO.md`.
 
 - The site runs as an nginx container on Anysites, the same setup as fishcareai.com:
   `Dockerfile` (nginx:alpine) copies `public/` into the image and `nginx.conf` into nginx.

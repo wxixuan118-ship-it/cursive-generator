@@ -141,7 +141,7 @@ def live(rows, base=f"https://{HOST}"):
         if code2 != 200:
             return f"{s} -> {t}: target returns {code2}"
         return None
-    with ThreadPoolExecutor(12) as ex:
+    with ThreadPoolExecutor(4) as ex:
         return [p for p in ex.map(one, rows) if p]
 
 

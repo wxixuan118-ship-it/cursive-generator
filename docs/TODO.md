@@ -17,7 +17,9 @@
 
 12-11 改为 fishcareai.com 的做法：`Dockerfile` + `nginx.conf`，301、404 页、缓存头都由 nginx 出，推送即生效。上线后要做：
 
-- [ ] 1. **12-11 合并后 Anysites 没有按 Dockerfile 构建，仍是静态模式。** 需要在 Anysites 后台把这个项目改成 Docker/容器构建（和 fishcareai 一样），然后跑 `python3 scripts/redirects.py live`，通过后删掉 4 个兜底桩页（`public/cursive-letters/index.html`、`public/cursive-text-generator/index.html`、`public/cursive-text-generator.html`、`public/chrome-extension/index.html`）。
+- [x] 1. 旧 Anysites 项目是静态模式，改不了。12-11 新建了 DOCKER 类型项目 `cursive-text-generator-08c874.anysites.app`，跑的就是仓库里的 Dockerfile + nginx.conf：232 条跳转、75 个 sitemap 页面、404 页、gzip、缓存头全部验证通过。
+- [ ] 1b. **切域名：** 新项目「自定义域名」里加 `www.cursive-text-generator.net`，按它给的目标改 Cloudflare DNS 里 `www` 记录（保持橙色云代理），旧项目先不删。切完跑 `python3 scripts/redirects.py live`。出问题把 DNS 改回旧项目即可回滚。
+- [ ] 1c. 切换稳定后：停掉旧项目；删掉 `public/` 里 4 个兜底桩页（`cursive-letters/index.html`、`cursive-text-generator/index.html`、`cursive-text-generator.html`、`chrome-extension/index.html`）。
 - [ ] 2. 在 Cloudflare 关掉旧的 Bulk Redirect 规则 `ctg_redirects`，避免旧行多跳一次；关掉后再跑一次 `live`。
 - [ ] 3. （可选）加 HTML 的 Cache Rule，以及 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ZONE_ID` 两个 secret，部署后自动清缓存。
 
