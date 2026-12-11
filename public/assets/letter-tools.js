@@ -44,21 +44,64 @@
   }
 
   /* ---------- generator ---------- */
+  var HAND = '"CTG Everly Script"';
+
+  /* Sample chips come from the page's own "Names/Words starting with" lists. */
+  function samples() {
+    var out = [];
+    document.querySelectorAll('.seo-copy .ex-list li').forEach(function (li) {
+      var s = li.querySelector('strong'), n = li.querySelector('.nm');
+      if (s && n && out.indexOf(s.textContent) < 0 && out.length < 7) out.push(s.textContent.trim());
+    });
+    return out;
+  }
+
   function initGen(root, letter) {
     var input = root.querySelector('[data-lt-input]');
     var out = root.querySelector('[data-lt-out]');
+    var gen = root.querySelector('.lt-gen');
+
+    /* Wrap the controls + results in one card, add the handwritten preview and chips. */
+    var card = document.createElement('div'); card.className = 'lt-card';
+    gen.parentNode.insertBefore(card, gen);
+    card.appendChild(gen);
+    var picks = samples(), chips = null;
+    if (picks.length) {
+      chips = document.createElement('div'); chips.className = 'lt-chips';
+      chips.innerHTML = '<span>Try:</span>';
+      picks.forEach(function (w) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = w;
+        b.addEventListener('click', function () { input.value = w; render(); });
+        chips.appendChild(b);
+      });
+      card.appendChild(chips);
+    }
+    var hero = document.createElement('div'); hero.className = 'lt-hero';
+    hero.innerHTML = '<span class="lt-hero-tag">Handwritten preview</span><span class="lt-hero-text" aria-hidden="true"></span>';
+    card.appendChild(hero);
+    var heroText = hero.querySelector('.lt-hero-text');
+    card.appendChild(out);
+
     function render() {
       var v = input.value;
-      if (!v.trim()) { out.innerHTML = '<p class="lt-empty">Type something above to see it in five styles.</p>'; return; }
+      heroText.textContent = v.trim() ? v : letter.toUpperCase() + letter;
+      if (chips) chips.querySelectorAll('button').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.textContent === v ? 'true' : 'false'); });
+      if (!v.trim()) { out.innerHTML = '<p class="lt-empty">Type something above to see it in five copy-and-paste styles.</p>'; return; }
       out.innerHTML = '';
       STYLES.forEach(function (s) {
         var conv_ = conv(v, s[0]);
         var row = document.createElement('button');
         row.type = 'button'; row.className = 'lt-row';
         row.setAttribute('aria-label', 'Copy your text in ' + s[1]);
-        row.innerHTML = '<span class="lt-name">' + s[1] + '</span><span class="lt-val"></span>';
+        row.innerHTML = '<span class="lt-name">' + s[1] + '</span><span class="lt-val"></span><span class="lt-copy" aria-hidden="true">Copy</span>';
         row.querySelector('.lt-val').textContent = conv_;
-        row.addEventListener('click', function () { copy(conv_, s[1]); });
+        row.addEventListener('click', function () {
+          copy(conv_, s[1]);
+          var tag = row.querySelector('.lt-copy');
+          row.classList.add('is-copied'); tag.textContent = 'Copied ✓';
+          setTimeout(function () { row.classList.remove('is-copied'); tag.textContent = 'Copy'; }, 1400);
+        });
         out.appendChild(row);
       });
     }
@@ -70,108 +113,112 @@
 
   /* ---------- practice sheet ---------- */
   var NS = 'http://www.w3.org/2000/svg';
+  var C = {ink: '#24212b', muted: '#716d7b', brand: '#7846dc', rule: '#d9cff0',
+           mid: '#e8e1f6', base: '#a68ddf', trace: '#efe8fc', traceLine: '#b49ce6'};
   function el(n, a) { var e = document.createElementNS(NS, n);
     for (var k in a) e.setAttribute(k, a[k]); return e; }
 
-  /* Measure a glyph's real bounds so spacing adapts to letter width. */
-  function bbox(paths) {
-    var s = el('svg', {width: 520, height: 210, style: 'position:absolute;left:-9999px;top:-9999px'});
-    var g = el('g', {});
-    paths.forEach(function (d) { g.appendChild(el('path', {d: d, fill: 'none', stroke: '#000', 'stroke-width': 6})); });
-    s.appendChild(g); document.body.appendChild(s);
-    var b = g.getBBox(); document.body.removeChild(s);
-    return b;
-  }
-
-  function glyphGroup(paths, dash, color) {
-    var g = el('g', {});
-    paths.forEach(function (d) {
-      var p = el('path', {d: d, fill: 'none', stroke: color, 'stroke-width': 6,
-                          'stroke-linecap': 'round', 'stroke-linejoin': 'round'});
-      if (dash) p.setAttribute('stroke-dasharray', '7 7');
-      g.appendChild(p);
-    });
-    return g;
+  /* Font metrics from canvas, so the handwriting font sits exactly on the rules. */
+  function metrics() {
+    var cv = document.createElement('canvas').getContext('2d');
+    cv.font = '100px ' + HAND;
+    var cap = cv.measureText('H').actualBoundingBoxAscent || 70;
+    return {cap: cap / 100, width: function (t, size) { cv.font = size + 'px ' + HAND; return cv.measureText(t).width; }};
   }
 
   /* One ruled line: solid top + dashed x-height + solid baseline. */
   function ruledLine(y, W, M) {
     var g = el('g', {});
-    g.appendChild(el('line', {x1: M, y1: y, x2: W - M, y2: y, stroke: '#c9d4cc', 'stroke-width': 1.5}));
-    g.appendChild(el('line', {x1: M, y1: y + 34, x2: W - M, y2: y + 34, stroke: '#d8e0da',
+    g.appendChild(el('line', {x1: M, y1: y, x2: W - M, y2: y, stroke: C.rule, 'stroke-width': 1.5}));
+    g.appendChild(el('line', {x1: M, y1: y + 36, x2: W - M, y2: y + 36, stroke: C.mid,
                               'stroke-width': 1.2, 'stroke-dasharray': '6 6'}));
-    g.appendChild(el('line', {x1: M, y1: y + 72, x2: W - M, y2: y + 72, stroke: '#8fa396', 'stroke-width': 1.8}));
+    g.appendChild(el('line', {x1: M, y1: y + 72, x2: W - M, y2: y + 72, stroke: C.base, 'stroke-width': 1.8}));
     return g;
   }
 
-  /* Repeat one glyph along a ruled line, fading out so the second half is
-     free practice rather than tracing. */
-  function fillRow(svg, paths, y, W, M, fadeFrom) {
-    var b = bbox(paths);
-    var lineH = 72, scale = lineH / 118;          /* 118 = baseline(160) - cap(42) */
-    var w = b.width * scale, gap = 34, x = M + 16;
-    var i = 0;
-    while (x + w < W - M - 10) {
-      var faded = fadeFrom != null && i >= fadeFrom;
-      if (!faded) {
-        var g = glyphGroup(paths, true, '#b9c7bd');
-        g.setAttribute('transform', 'translate(' + (x - b.x * scale) + ',' +
-                       (y - 42 * scale) + ') scale(' + scale + ')');
-        svg.appendChild(g);
-      }
+  /* Repeat one glyph along a ruled line as dashed tracing outlines; later rows
+     stop halfway so the rest of the line is free practice. */
+  function fillRow(svg, ch, y, W, M, m, stopAt) {
+    var size = 72 / m.cap, w = m.width(ch, size), gap = Math.max(26, size * 0.22);
+    var x = M + 18, i = 0;
+    while (x + w < W - M - 10 && (stopAt == null || i < stopAt)) {
+      var t = el('text', {x: x, y: y + 72, 'font-family': 'CTG Everly Script', 'font-size': size.toFixed(1),
+        fill: C.trace, stroke: C.traceLine, 'stroke-width': 1.3, 'stroke-dasharray': '5 4'});
+      t.textContent = ch; svg.appendChild(t);
       x += w + gap; i++;
     }
   }
 
-  function buildSheet(letter) {
+  function buildSheet(letter, m, fontCss) {
     var U = letter.toUpperCase(), d = G[letter];
     var W = 794, H = 1123, M = 48;                 /* A4 at 96dpi */
     var svg = el('svg', {xmlns: NS, viewBox: '0 0 ' + W + ' ' + H, width: W, height: H});
+    if (fontCss) { var st = el('style', {}); st.textContent = fontCss; svg.appendChild(st); }
     svg.appendChild(el('rect', {x: 0, y: 0, width: W, height: H, fill: '#ffffff'}));
-    var FF = 'Georgia, "Times New Roman", serif';
+    svg.appendChild(el('rect', {x: 0, y: 0, width: W, height: 8, fill: C.brand}));
+    var FF = 'Inter, "Helvetica Neue", Arial, sans-serif';
 
-    function text(str, x, y, size, color, weight, anchor) {
-      var t = el('text', {x: x, y: y, 'font-family': FF, 'font-size': size,
+    function text(str, x, y, size, color, weight, anchor, family) {
+      var t = el('text', {x: x, y: y, 'font-family': family || FF, 'font-size': size,
                           fill: color, 'font-weight': weight || 'normal'});
       if (anchor) t.setAttribute('text-anchor', anchor);
       t.textContent = str; svg.appendChild(t);
     }
 
-    text('Cursive ' + U + ' — Practice Sheet', M, 62, 26, '#17201b', 'bold');
-    text('Trace the grey letters, then keep going on your own.', M, 88, 13, '#5d6a63');
-    text('cursive-text-generator.net', W - M, 62, 12, '#8fa396', 'normal', 'end');
-    svg.appendChild(el('line', {x1: M, y1: 104, x2: W - M, y2: 104, stroke: '#dfe6df', 'stroke-width': 1.5}));
+    /* header: big handwritten pair + title */
+    text(U + letter, M, 108, Math.round(64 / m.cap), C.brand, 'normal', null, 'CTG Everly Script');
+    text('Cursive ' + U + ' Practice Sheet', W - M, 66, 24, C.ink, '700', 'end');
+    text('Trace the dashed letters, then keep going on your own.', W - M, 90, 13, C.muted, 'normal', 'end');
+    text('Name ____________________   Date __________', W - M, 116, 12, C.muted, 'normal', 'end');
+    svg.appendChild(el('line', {x1: M, y1: 136, x2: W - M, y2: 136, stroke: C.mid, 'stroke-width': 1.5}));
 
     /* stroke-order reference, reusing the page's own diagram */
-    text('Stroke order', M, 132, 13, '#2f6b4f', 'bold');
-    var ref = el('g', {transform: 'translate(' + M + ',142) scale(' + ((W - 2 * M) / 520) + ')'});
-    [[42, '#e4eae6'], [98, '#e4eae6'], [160, '#c9d4cc']].forEach(function (p) {
+    text('STROKE ORDER', M, 162, 11, C.brand, '700');
+    var sc = (W - 2 * M) / 520 * 0.82, ox = M + (W - 2 * M) * 0.09;
+    var ref = el('g', {transform: 'translate(' + ox + ',150) scale(' + sc + ')'});
+    [[42, C.mid], [98, C.mid], [160, C.rule]].forEach(function (p) {
       ref.appendChild(el('line', {x1: 20, y1: p[0], x2: 500, y2: p[0], stroke: p[1],
                                   'stroke-width': 1.5, 'stroke-dasharray': '5 5'}));
     });
     d.u.concat(d.l).forEach(function (p) {
-      ref.appendChild(el('path', {d: p, fill: 'none', stroke: '#2f6b4f', 'stroke-width': 6,
+      ref.appendChild(el('path', {d: p, fill: 'none', stroke: C.brand, 'stroke-width': 5,
                                   'stroke-linecap': 'round', 'stroke-linejoin': 'round'}));
+    });
+    [d.u[0], d.l[0]].forEach(function (p) {
+      var mm = /M\s*([\d.]+),([\d.]+)/.exec(p);
+      if (mm) ref.appendChild(el('circle', {cx: mm[1], cy: mm[2], r: 6, fill: C.brand}));
     });
     svg.appendChild(ref);
 
-    var y = 142 + 210 * ((W - 2 * M) / 520) + 24;
-    function section(label, paths, rows) {
-      text(label, M, y, 13, '#2f6b4f', 'bold'); y += 12;
+    var y = 150 + 200 * sc + 30;
+    function section(label, ch, rows) {
+      text(label.toUpperCase(), M, y, 11, C.brand, '700'); y += 14;
       for (var r = 0; r < rows; r++) {
         svg.appendChild(ruledLine(y, W, M));
-        /* first row full tracing, later rows fade to blank halfway */
-        fillRow(svg, paths, y, W, M, r === 0 ? null : 3);
-        y += 102;
+        fillRow(svg, ch, y, W, M, m, r === 0 ? null : 3);
+        y += 100;
       }
-      y += 20;
+      y += 16;
     }
-    section('Capital ' + U, d.u, 2);
-    section('Lowercase ' + letter, d.l, 2);
+    section('Capital ' + U, U, 2);
+    section('Lowercase ' + letter, letter, 2);
 
-    text('Now try on your own', M, y, 13, '#2f6b4f', 'bold'); y += 12;
-    while (y + 102 < H - 40) { svg.appendChild(ruledLine(y, W, M)); y += 102; }
+    text('NOW TRY ON YOUR OWN', M, y, 11, C.brand, '700'); y += 14;
+    while (y + 100 < H - 44) { svg.appendChild(ruledLine(y, W, M)); y += 100; }
+    text('cursive-text-generator.net', W / 2, H - 22, 11, C.muted, 'normal', 'middle');
     return svg;
+  }
+
+  /* Exported files can't reach page fonts, so embed the woff2 as a data URI. */
+  var fontCssP = null;
+  function fontCss() {
+    if (!fontCssP) fontCssP = fetch('/font-release/CTGEverlyScript-Regular.woff2')
+      .then(function (r) { return r.blob(); })
+      .then(function (b) { return new Promise(function (res) {
+        var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(b); }); })
+      .then(function (uri) { return '@font-face{font-family:"CTG Everly Script";src:url(' + uri + ') format("woff2")}'; })
+      .catch(function () { return ''; });
+    return fontCssP;
   }
 
   function svgString(svg) {
@@ -188,39 +235,51 @@
 
   function initSheet(root, letter) {
     var host = root.querySelector('[data-lt-sheet]');
-    var svg = buildSheet(letter);
-    svg.setAttribute('width', '100%'); svg.removeAttribute('height');
-    host.appendChild(svg);
+    var ready = (document.fonts && document.fonts.load)
+      ? document.fonts.load('72px ' + HAND, letter.toUpperCase() + letter).catch(function () {})
+      : Promise.resolve();
+    var m;
+    ready.then(function () {
+      m = metrics();
+      var svg = buildSheet(letter, m);
+      svg.setAttribute('width', '100%'); svg.removeAttribute('height');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'Cursive ' + letter.toUpperCase() + ' practice sheet preview');
+      host.appendChild(svg);
+    });
 
     var pngBtn = root.querySelector('[data-lt-png]');
     var svgBtn = root.querySelector('[data-lt-svg]');
     var printBtn = root.querySelector('[data-lt-print]');
 
     if (svgBtn) svgBtn.addEventListener('click', function () {
-      download(new Blob([svgString(buildSheet(letter))], {type: 'image/svg+xml'}),
-               'cursive-' + letter + '-practice-sheet.svg');
+      ready.then(fontCss).then(function (css) {
+        download(new Blob([svgString(buildSheet(letter, m, css))], {type: 'image/svg+xml'}),
+                 'cursive-' + letter + '-practice-sheet.svg');
+      });
     });
 
     if (pngBtn) pngBtn.addEventListener('click', function () {
-      var s = buildSheet(letter);
-      var blob = new Blob([svgString(s)], {type: 'image/svg+xml;charset=utf-8'});
-      var url = URL.createObjectURL(blob), img = new Image();
       pngBtn.disabled = true;
-      img.onload = function () {
-        var sc = 2;                                  /* 2x for a crisp print */
-        var cv = document.createElement('canvas');
-        cv.width = 794 * sc; cv.height = 1123 * sc;
-        var ctx = cv.getContext('2d');
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.drawImage(img, 0, 0, cv.width, cv.height);
-        URL.revokeObjectURL(url);
-        cv.toBlob(function (b) {
-          download(b, 'cursive-' + letter + '-practice-sheet.png');
-          pngBtn.disabled = false;
-        }, 'image/png');
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); pngBtn.disabled = false; };
-      img.src = url;
+      ready.then(fontCss).then(function (css) {
+        var blob = new Blob([svgString(buildSheet(letter, m, css))], {type: 'image/svg+xml;charset=utf-8'});
+        var url = URL.createObjectURL(blob), img = new Image();
+        img.onload = function () {
+          var sc = 2;                                /* 2x for a crisp print */
+          var cv = document.createElement('canvas');
+          cv.width = 794 * sc; cv.height = 1123 * sc;
+          var ctx = cv.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+          ctx.drawImage(img, 0, 0, cv.width, cv.height);
+          URL.revokeObjectURL(url);
+          cv.toBlob(function (b) {
+            download(b, 'cursive-' + letter + '-practice-sheet.png');
+            pngBtn.disabled = false;
+          }, 'image/png');
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); pngBtn.disabled = false; };
+        img.src = url;
+      });
     });
 
     if (printBtn) printBtn.addEventListener('click', function () { window.print(); });

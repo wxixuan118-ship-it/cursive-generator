@@ -1,40 +1,84 @@
 /* letter-tools.css — generator + practice sheet blocks on the 26 letter pages */
+@font-face{font-family:"CTG Everly Script";src:url(/font-release/CTGEverlyScript-Regular.woff2) format("woff2");font-display:swap}
+
 .lt-tools{border-top:1px solid var(--line)}
 .lt-tools h2{margin-top:0}
-.lt-lead{color:var(--muted);font-size:15px;margin:6px 0 18px;max-width:62ch}
-.lt-gen{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;max-width:620px}
-.lt-field{flex:1 1 320px;display:flex;flex-direction:column;gap:6px}
-.lt-field label{font-size:13px;font-weight:700;color:var(--sage)}
-.lt-field input{width:100%;box-sizing:border-box;padding:11px 13px;font:inherit;font-size:16px;
-  border:1px solid var(--line);border-radius:9px;background:var(--paper);color:inherit}
-.lt-field input:focus-visible{outline:3px solid rgba(47,107,79,.35);outline-offset:1px}
-.lt-out{display:grid;gap:8px;margin-top:16px;max-width:620px}
-.lt-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
-  padding:11px 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper);
-  color:inherit;font:inherit;transition:border-color .15s,background .15s}
-.lt-row:hover{border-color:var(--sage);background:var(--sage-soft)}
-.lt-row:focus-visible{outline:3px solid rgba(47,107,79,.35);outline-offset:2px}
-.lt-name{flex:0 0 132px;font-size:12px;font-weight:700;color:var(--sage)}
+.lt-lead{color:var(--muted);font-size:15px;margin:6px 0 18px;max-width:64ch}
+
+/* ---------- generator card ---------- */
+.lt-card{position:relative;border:1px solid var(--line);border-radius:20px;padding:22px;
+  background:linear-gradient(180deg,#faf7ff 0%,#fff 60%);
+  box-shadow:0 18px 40px -28px rgba(76,40,160,.45)}
+.lt-gen{display:flex;gap:10px;align-items:flex-end}
+.lt-field{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.lt-field label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sage)}
+.lt-field input{width:100%;box-sizing:border-box;padding:14px 16px;font:inherit;font-size:18px;
+  border:1.5px solid var(--line);border-radius:12px;background:#fff;color:inherit;
+  transition:border-color .15s,box-shadow .15s}
+.lt-field input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 4px rgba(120,70,220,.14)}
+.lt-gen .button{flex:0 0 auto;height:52px;padding:0 20px;border-radius:12px}
+
+.lt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;align-items:center}
+.lt-chips span{font-size:13px;color:var(--muted);margin-right:2px}
+.lt-chips button{font:inherit;font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink,#24212b);transition:all .15s}
+.lt-chips button:hover,.lt-chips button[aria-pressed=true]{border-color:var(--sage);background:var(--sage-soft);color:var(--sage)}
+
+/* handwritten hero preview on notebook lines */
+.lt-hero{position:relative;margin:18px 0 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:#fff repeating-linear-gradient(180deg,transparent 0 47px,#ece6f7 47px 48px);
+  padding:30px 22px 18px;min-height:128px;display:flex;align-items:center;justify-content:center}
+.lt-hero::before{content:"";position:absolute;top:0;bottom:0;left:46px;width:1.5px;background:#f3c4d0}
+.lt-hero-tag{position:absolute;top:10px;left:58px;font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted)}
+.lt-hero-text{font-family:"CTG Everly Script",cursive;font-size:clamp(44px,7vw,78px);line-height:1.15;
+  color:var(--ink,#24212b);text-align:center;word-break:break-word;max-width:100%}
+
+/* copyable styles */
+.lt-out{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+.lt-row{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;
+  min-height:96px;text-align:left;cursor:pointer;padding:14px 16px 16px;border:1px solid var(--line);
+  border-radius:14px;background:#fff;color:inherit;font:inherit;
+  transition:border-color .15s,box-shadow .15s,transform .15s}
+.lt-row:hover{border-color:var(--sage);box-shadow:0 10px 24px -16px rgba(76,40,160,.55);transform:translateY(-1px)}
+.lt-row:focus-visible{outline:3px solid rgba(120,70,220,.35);outline-offset:2px}
+.lt-name{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lt-copy{position:absolute;top:11px;right:12px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;
+  background:var(--sage-soft);color:var(--sage);transition:all .15s}
+.lt-row:hover .lt-copy{background:var(--sage);color:#fff}
+.lt-row.is-copied{border-color:#2f9e6a}
+.lt-row.is-copied .lt-copy{background:#2f9e6a;color:#fff}
 /* Mathematical Alphanumeric Symbols are absent from the body UI font. */
-.lt-val{font-size:21px;line-height:1.35;word-break:break-word;
+.lt-val{font-size:27px;line-height:1.3;word-break:break-word;color:var(--ink,#24212b);
   font-family:"Apple Symbols","Segoe UI Symbol","Cambria Math","STIX Two Math","Noto Sans Math","Noto Sans Symbols 2","DejaVu Sans",serif}
-.lt-empty{color:var(--muted);font-size:14px;margin:0}
+.lt-empty{color:var(--muted);font-size:14px;margin:0;grid-column:1/-1}
+
+/* ---------- practice sheet ---------- */
+.lt-sheet-wrap{margin-top:44px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);
+  column-gap:36px;align-items:start}
+.lt-sheet-wrap>*{grid-column:1}
+.lt-sheet-wrap>.lt-sheet{grid-column:2;grid-row:1 / span 4}
 .lt-btns{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 18px}
-.lt-btns button{padding:10px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;
-  border:1px solid var(--sage);border-radius:9px;background:var(--sage);color:#fff}
-.lt-btns button.ghost{background:transparent;color:var(--sage)}
+.lt-btns button{padding:11px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--sage);border-radius:12px;background:var(--sage);color:#fff;transition:opacity .15s}
+.lt-btns button.ghost{background:#fff;color:var(--sage)}
 .lt-btns button:hover{opacity:.88}
 .lt-btns button:disabled{opacity:.5;cursor:default}
-.lt-sheet{max-width:620px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.lt-sheet{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;
+  box-shadow:0 24px 50px -30px rgba(40,20,90,.45)}
 .lt-sheet svg{display:block;width:100%;height:auto}
+
+@media (max-width:860px){
+  .lt-card{padding:16px;border-radius:16px}
+  .lt-sheet-wrap{grid-template-columns:1fr}
+  .lt-sheet-wrap>.lt-sheet{grid-column:1;grid-row:auto;max-width:520px}
+  .lt-hero::before{left:24px}.lt-hero-tag{left:34px}
+}
 
 /* Print only the sheet — everything else is screen furniture. */
 @media print{
   @page{size:A4 portrait;margin:0}
-  body>*:not(main){display:none!important}
-  main>section:not(.lt-tools){display:none!important}
-  .lt-tools{border:0}
-  .lt-tools .wrap>*:not(.lt-sheet-wrap){display:none!important}
-  .lt-sheet-wrap>*:not(.lt-sheet){display:none!important}
-  .lt-sheet{border:0;border-radius:0;max-width:none}
+  body *{visibility:hidden}
+  .lt-sheet,.lt-sheet *{visibility:visible}
+  .lt-sheet{position:absolute;left:0;top:0;width:100%;border:0;border-radius:0;box-shadow:none}
 }
