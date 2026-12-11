@@ -7,9 +7,9 @@ name: Site checks
 
 on:
   push:
-    paths: ["public/**", "redirects/**", "scripts/check-*.py", "scripts/redirects.py", "scripts/content-length-exempt.txt"]
+    paths: ["public/**", "redirects/**", "nginx.conf", "Dockerfile", "scripts/check-*.py", "scripts/redirects.py", "scripts/content-length-exempt.txt"]
   pull_request:
-    paths: ["public/**", "redirects/**", "scripts/check-*.py", "scripts/redirects.py", "scripts/content-length-exempt.txt"]
+    paths: ["public/**", "redirects/**", "nginx.conf", "Dockerfile", "scripts/check-*.py", "scripts/redirects.py", "scripts/content-length-exempt.txt"]
   workflow_dispatch:
 
 jobs:

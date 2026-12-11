@@ -5,7 +5,8 @@ A static SEO-focused cursive font generator and cursive text generator website.
 ## Architecture
 
 `public/` is the only site tree: edit pages there, every build script writes there, and only it is
-served. Redirects live in `redirects/redirects.csv` (served by Cloudflare). The full rules — URL
+served. The site runs as an nginx container on Anysites (`Dockerfile` + `nginx.conf`, like
+fishcareai.com); redirects live in `redirects/redirects.csv` and are generated into `nginx.conf`. The full rules — URL
 conventions, shared layout, navigation, downloads, caching — are in `docs/architecture.md`.
 
 Before pushing (the pre-push hook runs all three):
@@ -23,7 +24,7 @@ python3 scripts/redirects.py check        # redirect table
 
 ## Deploy
 
-This project is deployed as a static site with Anysites.
+Anysites builds `Dockerfile` (nginx:alpine serving `public/` with `nginx.conf`) on every push to `main`.
 
 Production domain configured in metadata:
 

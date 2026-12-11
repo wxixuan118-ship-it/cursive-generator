@@ -1,0 +1,7 @@
+# The image only needs public/ (the site) and nginx.conf. Everything else stays out
+# of the build context so nothing internal can end up served.
+*
+!public/
+!nginx.conf
+!Dockerfile
+public/**/.DS_Store

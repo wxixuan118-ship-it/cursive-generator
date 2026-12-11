@@ -15,12 +15,11 @@
 
 已在仓库完成：`public/` 成为唯一源码树（根目录 445 个重复文件删除，76 个未发布文件移到 `drafts/unpublished-root-2026-12/`，所有构建脚本只写 `public/`）；跳转统一到 `redirects/redirects.csv`；删掉 65 个 meta-refresh 桩页、`public/public/`、`public/font-source/`、`public/font-release/`、`_redirects`、`_headers`、`Caddyfile`；补齐 GA4；`check-pages.py` + `redirects.py check` 进 pre-push 和 CI；导航分成字体工具和学草书两组；新 404 页；缓存清除 workflow。
 
-需要在 Cloudflare 后台做（合并到 `main` 之前先做第 1 项）：
+12-11 改为 fishcareai.com 的做法：`Dockerfile` + `nginx.conf`，301、404 页、缓存头都由 nginx 出，推送即生效。上线后要做：
 
-- [ ] 1. 导入 `redirects/cloudflare-bulk-redirects.csv` 到列表 `ctg_redirects`（替换全部条目），然后跑 `python3 scripts/redirects.py live`。
-- [ ] 2. 按 `docs/architecture.md` 第 7 节建 3 条 Cache Rules。
-- [ ] 3. 在 GitHub 仓库加 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ZONE_ID` 两个 secret，部署后自动清缓存。
-- [ ] 4. 上线后确认未知路径返回的是新 404 页；如果主机不用 `404.html`，在 Cloudflare 加 Custom Error 规则。
+- [ ] 1. 合并后确认 Anysites 按 Dockerfile 构建（线上 404 页变成新页面、`/cursive-letters/` 返回 301），然后跑 `python3 scripts/redirects.py live`。
+- [ ] 2. 在 Cloudflare 关掉旧的 Bulk Redirect 规则 `ctg_redirects`，避免旧行多跳一次；关掉后再跑一次 `live`。
+- [ ] 3. （可选）加 HTML 的 Cache Rule，以及 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ZONE_ID` 两个 secret，部署后自动清缓存。
 
 ## P0：今天上线后的收尾
 
