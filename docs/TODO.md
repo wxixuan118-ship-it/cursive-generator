@@ -17,7 +17,7 @@
 
 12-11 改为 fishcareai.com 的做法：`Dockerfile` + `nginx.conf`，301、404 页、缓存头都由 nginx 出，推送即生效。上线后要做：
 
-- [ ] 1. 合并后确认 Anysites 按 Dockerfile 构建（线上 404 页变成新页面、`/cursive-letters/` 返回 301），然后跑 `python3 scripts/redirects.py live`。
+- [ ] 1. **12-11 合并后 Anysites 没有按 Dockerfile 构建，仍是静态模式。** 需要在 Anysites 后台把这个项目改成 Docker/容器构建（和 fishcareai 一样），然后跑 `python3 scripts/redirects.py live`，通过后删掉 4 个兜底桩页（`public/cursive-letters/index.html`、`public/cursive-text-generator/index.html`、`public/cursive-text-generator.html`、`public/chrome-extension/index.html`）。
 - [ ] 2. 在 Cloudflare 关掉旧的 Bulk Redirect 规则 `ctg_redirects`，避免旧行多跳一次；关掉后再跑一次 `live`。
 - [ ] 3. （可选）加 HTML 的 Cache Rule，以及 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ZONE_ID` 两个 secret，部署后自动清缓存。
 

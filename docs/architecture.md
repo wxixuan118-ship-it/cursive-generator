@@ -19,6 +19,13 @@ pre-push hook (`git config core.hooksPath .githooks`) and in CI (`.github/workfl
 
 ## 2. Redirects: one table, served by nginx
 
+> **Status 2026-12-11:** after the merge, Anysites kept serving `public/` in static mode and did
+> not build the `Dockerfile`, so `nginx.conf` is not running yet. Until the Anysites project is
+> switched to the Docker/container build (as fishcareai.com is), live 301s still come from the
+> Cloudflare list `ctg_redirects`, and four URLs are answered by meta-refresh fallback stubs
+> (`/cursive-letters/`, `/cursive-text-generator/`, `/cursive-text-generator.html`,
+> `/chrome-extension/`). Once nginx is live, delete those stubs.
+
 - The site runs as an nginx container on Anysites, the same setup as fishcareai.com:
   `Dockerfile` (nginx:alpine) copies `public/` into the image and `nginx.conf` into nginx.
   `.dockerignore` keeps everything except `public/` and `nginx.conf` out of the build.
