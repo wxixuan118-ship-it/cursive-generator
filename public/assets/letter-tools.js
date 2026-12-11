@@ -212,7 +212,7 @@
   /* Exported files can't reach page fonts, so embed the woff2 as a data URI. */
   var fontCssP = null;
   function fontCss() {
-    if (!fontCssP) fontCssP = fetch('/font-release/CTGEverlyScript-Regular.woff2')
+    if (!fontCssP) fontCssP = fetch('/assets/fonts/ctg-everly-script/CTGEverlyScript.woff2')
       .then(function (r) { return r.blob(); })
       .then(function (b) { return new Promise(function (res) {
         var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(b); }); })

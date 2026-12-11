@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sandbox = { window: {} };
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(path.join(root, 'assets', 'pixel-engine.js'), 'utf8'), sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'public', 'assets', 'pixel-engine.js'), 'utf8'), sandbox);
 const PF = sandbox.window.PixelFont;
 
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -95,7 +95,7 @@ ${pixelBlock(job.text, theme, { scale: job.scale, cx: 600, cy: 330, gradientId: 
 <text x="80" y="586" font-family="${SANS}" font-size="22" fill="${job.labelFill}" opacity="0.6">cursive-text-generator.net</text>
 </svg>
 `;
-  for (const dir of [path.join(root, 'assets', 'previews'), path.join(root, 'public', 'assets', 'previews')]) {
+  for (const dir of [path.join(root, 'public', 'assets', 'previews')]) {
     fs.writeFileSync(path.join(dir, job.file), svg);
   }
   console.log(`${job.file} — ${(svg.length / 1024).toFixed(1)} KB`);

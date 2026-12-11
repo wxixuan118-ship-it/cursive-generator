@@ -1,0 +1,34 @@
+name: Purge Cloudflare cache
+
+# HTML is cached at the Cloudflare edge (see docs/architecture.md, "Caching").
+# After a push to main the host redeploys public/; this waits for that and then
+# purges the zone so visitors get the new pages right away.
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN  a token with Zone > Cache Purge > Purge for the zone
+#   CLOUDFLARE_ZONE_ID    the zone id of cursive-text-generator.net
+# Without them the job logs a notice and does nothing.
+
+on:
+  push:
+    branches: [main]
+    paths: ["public/**"]
+  workflow_dispatch:
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the host to finish deploying
+        run: sleep 120
+      - name: Purge everything
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ZONE: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ZONE" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ZONE_ID not set; purge skipped. Purge by hand in the dashboard."
+            exit 0
+          fi
+          curl -sf -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE/purge_cache" \
+            -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}' | tee /dev/stderr | grep -q '"success":true'

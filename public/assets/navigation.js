@@ -1,9 +1,15 @@
 (function () {
+  // Two audiences, two groups: Unicode font tools first, then learning
+  // handwritten cursive (letters, worksheets). A thin divider separates them.
   const primary = [
     ["Generator", "/"],
     ["Fonts", "/cursive-font-generator.html"],
     ["Styles", "/aesthetic-fonts.html"],
     ["Themes", "/super-bowl-2027-font-generator.html"],
+  ];
+  const learn = [
+    ["Letters", "/cursive-letters-a-z.html"],
+    ["Worksheets", "/printable-cursive-handwriting-practice-sheets.html"],
   ];
 
   // Retired pages (scripts/retired-pages.txt) are intentionally absent from every list below.
@@ -15,8 +21,9 @@
       ["Calligraphy", "/calligraphy-text-generator.html"]
     ],
     letters: [
-      ["Letters Generator", "/cursive-letters-generator.html"],
-      ["Letters A–Z", "/cursive-letters-a-z.html"]
+      ["Letters A–Z", "/cursive-letters-a-z.html"],
+      ["Alphabet Chart", "/blog/cursive-alphabet-chart/"],
+      ["Letters Generator", "/cursive-letters-generator.html"]
     ],
     names: [
       ["Signature Generator", "/copy-and-paste-cursive-signature.html"],
@@ -75,6 +82,8 @@
     ],
     // Blog posts — newest first. Add a new post here and on /blog/index.html.
     blog: [
+      ["Cursive Alphabet Chart", "/blog/cursive-alphabet-chart/"],
+      ["Cursive Text on Instagram", "/blog/cursive-text-instagram/"]
     ],
     dark: [
       ["Freaky Fonts", "/freaky-font-generator.html"],
@@ -116,7 +125,7 @@
   const path = location.pathname.replace(/\/index\.html$/, "/");
   const inPath = (parts) => parts.some((part) => path.includes(part));
   let current = "generator";
-  if (path.startsWith("/letters/") || inPath(["letters", "alphabet"])) current = "letters";
+  if (path.startsWith("/cursive-letters/") || inPath(["letters", "alphabet"])) current = "letters";
   if (path.startsWith("/names/") || inPath(["name-generator", "signature-generator", "username-generator"])) current = "names";
   if (path.startsWith("/worksheets/") || inPath(["practice-sheets", "alphabet-practice", "handwriting-practice", "name-practice"])) current = "worksheets";
   if (inPath(["aesthetic-fonts", "bow-font", "cute-fonts"])) current = "alternative";
@@ -133,7 +142,7 @@
   // blog hub + posts — keep after the slug checks so a post slug never lands in a tool section
 
   // Which top-bar item lights up for a given section.
-  const primaryFor = { generator: "generator", fonts: "fonts", names: "names", letters: "", worksheets: "",
+  const primaryFor = { generator: "generator", fonts: "fonts", names: "names", letters: "letters", worksheets: "worksheets",
     alternative: "styles", dark: "styles", text: "styles", social: "styles", emoji: "styles", theme: "themes", blog: "blog" }[current];
   const isPrimary = ([label]) => label.toLowerCase() === primaryFor;
   const subnavSource = ["alternative", "dark", "text", "social", "emoji"].includes(current) ? "styles"
@@ -171,6 +180,8 @@
       <a class="brand" href="/"><span class="brand-mark">C</span><span>Cursive Generator</span></a>
       <div class="nav-links nav-primary-links">
         ${primary.map((item) => item[0] === "Styles" ? stylesMenu : link(item, isPrimary(item))).join("")}
+        <span class="nav-divider" aria-hidden="true" style="width:1px;height:18px;background:#e7e4ed"></span>
+        ${learn.map((item) => link(item, isPrimary(item))).join("")}
       </div>
       <button class="nav-burger" aria-label="Open menu" aria-expanded="false" onclick="toggleNav(this)"><span></span><span></span><span></span></button>
     </nav>
@@ -202,8 +213,12 @@
       </div>`;
     oldDrawer.innerHTML = `
       <div class="nav-mobile-section">
-        <div class="nav-mobile-label">Explore</div>
+        <div class="nav-mobile-label">Font tools</div>
         ${primary.map((item) => link(item, isPrimary(item))).join("")}
+      </div>
+      <div class="nav-mobile-section">
+        <div class="nav-mobile-label">Learn cursive</div>
+        ${learn.map((item) => link(item, isPrimary(item))).join("")}
       </div>
       ${drawerSection(sectionLabel(subnavSource), flat(subnavSource))}
       ${drawerSection("Learn & practice", sections.letters.concat(sections.worksheets))}

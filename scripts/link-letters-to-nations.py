@@ -12,6 +12,8 @@ Run from the repo root:  python3 scripts/link-letters-to-nations.py
 import glob, html, importlib.util, json, os, re, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# public/ is the only site tree: read and write served files there.
+SITE_DIR = os.path.join(ROOT, "public")
 CONTENT_DIR = os.path.join(ROOT, "scripts", "nation-pages-content")
 SCRIPT_LOWER = "𝒶𝒷𝒸𝒹ℯ𝒻ℊ𝒽𝒾𝒿𝓀𝓁𝓂𝓃ℴ𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏"
 SCRIPT_UPPER = "𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵"
@@ -46,7 +48,7 @@ def main():
     touched = 0
     for letter, pages in sorted(by_letter.items()):
         rel = f"cursive-letters/{letter}-in-cursive/index.html"
-        path = os.path.join(ROOT, rel)
+        path = os.path.join(SITE_DIR, rel)
         if not os.path.exists(path):
             print(f"skip {letter}: no letter page")
             continue
@@ -69,9 +71,6 @@ def main():
             continue
         t = t[: m.end()] + block + t[m.end():]
         open(path, "w", encoding="utf-8").write(t)
-        dst = os.path.join(ROOT, "public", rel)
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copyfile(path, dst)
         touched += 1
         print(f"{letter}: linked {', '.join(p['name'] for p in todo)}")
     print(f"updated {touched} letter pages")

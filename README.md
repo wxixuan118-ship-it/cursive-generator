@@ -2,15 +2,29 @@
 
 A static SEO-focused cursive font generator and cursive text generator website.
 
+## Architecture
+
+`public/` is the only site tree: edit pages there, every build script writes there, and only it is
+served. The site runs as an nginx container on Anysites (`Dockerfile` + `nginx.conf`, like
+fishcareai.com); redirects live in `redirects/redirects.csv` and are generated into `nginx.conf`. The full rules — URL
+conventions, shared layout, navigation, downloads, caching — are in `docs/architecture.md`.
+
+Before pushing (the pre-push hook runs all three):
+
+```bash
+python3 scripts/check-content-length.py   # no indexable page under 650 words
+python3 scripts/check-pages.py            # GA4, canonical, layout, internal links, sitemaps
+python3 scripts/redirects.py check        # redirect table
+```
+
 ## Pages
 
-- `/` targets `cursive font generator`
 - `/` is the canonical `cursive text generator` page
-- `/cursive-text-generator` and `/cursive-text-generator.html` redirect to `/`
+- `/cursive-text-generator`, `/cursive-text-generator/` and `/cursive-text-generator.html` redirect to `/`
 
 ## Deploy
 
-This project is deployed as a static site with Anysites.
+Anysites builds `Dockerfile` (nginx:alpine serving `public/` with `nginx.conf`) on every push to `main`.
 
 Production domain configured in metadata:
 
@@ -35,5 +49,5 @@ python3 scripts/check-content-length.py FILE.html  # one page or a draft, before
   search-engine verification files. Content pages are never added there.
 - A page that is not ready stays in `drafts/` (not served) until it passes.
 - CI runs the check on every push and pull request touching `public/`
-  (`.github/workflows/content-length.yml`). A push to `main` deploys immediately, so also
+  (`.github/workflows/site-checks.yml`). A push to `main` deploys immediately, so also
   enable the pre-push hook in each clone: `git config core.hooksPath .githooks`.

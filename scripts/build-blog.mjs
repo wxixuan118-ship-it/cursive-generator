@@ -14,9 +14,11 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
+// public/ is the only site tree; scripts/ and docs/ stay in the repo root.
+const SITE_DIR = path.join(root, 'public');
 const SITE = 'https://www.cursive-text-generator.net';
 const POSTS_DIR = path.join(root, 'scripts/blog/posts');
-const NAV_VERSION = (fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/navigation\.js\?v=([0-9a-z]+)/) || [, '20260915'])[1];
+const NAV_VERSION = (fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8').match(/navigation\.js\?v=([0-9a-z]+)/) || [, '20260915'])[1];
 
 const args = process.argv.slice(2);
 const all = args.includes('--all');
@@ -40,7 +42,7 @@ const enrichBody = (body, base = '') => {
   return { html, toc };
 };
 const write = (rel, content) => {
-  for (const base of [root, path.join(root, 'public')]) {
+  for (const base of [SITE_DIR]) {
     const file = path.join(base, rel);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, content);
@@ -342,7 +344,7 @@ ${footer}`;
 
 // ── site registries ─────────────────────────────────────────────────────
 const syncSitemapXml = () => {
-  const file = path.join(root, 'sitemap.xml');
+  const file = path.join(SITE_DIR, 'sitemap.xml');
   let xml = fs.readFileSync(file, 'utf8');
   xml = xml.replace(/  <url>\n    <loc>https:\/\/www\.cursive-text-generator\.net\/blog\/[^<]*<\/loc>\n[\s\S]*?<\/url>\n/g, '');
   const newest = live.map((p) => p.modified || p.date).sort().pop() || today;
@@ -353,7 +355,7 @@ const syncSitemapXml = () => {
 };
 
 const syncSitemapHtml = () => {
-  const file = path.join(root, 'sitemap.html');
+  const file = path.join(SITE_DIR, 'sitemap.html');
   let html = fs.readFileSync(file, 'utf8');
   html = html.replace(/ *<li><a href="\/blog\/[^"]*">[^<]*<\/a><\/li>\n/g, '');
   const block = [`            <li><a href="/blog/">Blog</a></li>`, ...live.map((p) => `            <li><a href="${p.path}">${escText(p.navLabel)}</a></li>`)].join('\n') + '\n';
@@ -362,14 +364,14 @@ const syncSitemapHtml = () => {
 };
 
 const syncIndexNow = () => {
-  const file = path.join(root, 'indexnow-urls.txt');
+  const file = path.join(SITE_DIR, 'indexnow-urls.txt');
   const lines = fs.readFileSync(file, 'utf8').split('\n').filter((l) => l && !l.startsWith(`${SITE}/blog/`));
   lines.push(`${SITE}/blog/`, ...live.map((p) => p.url));
   write('indexnow-urls.txt', lines.join('\n') + '\n');
 };
 
 const syncNav = () => {
-  const file = path.join(root, 'assets/navigation.js');
+  const file = path.join(SITE_DIR, 'assets/navigation.js');
   let js = fs.readFileSync(file, 'utf8');
   // Sub-nav and footer column list the newest five; the hub carries the rest.
   const recent = [...live].reverse().slice(0, 5);

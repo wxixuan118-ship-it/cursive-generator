@@ -1,34 +1,41 @@
-// Ensure every indexable page carries the site-wide chrome AdSense reviewers
-// and crawlers expect, without touching page copy:
-//   1. the footer bottom bar links About / Contact / Blog / Privacy Policy / Terms
-//      (static HTML, so it does not depend on navigation.js running)
-//   2. the AdSense loader tag in <head>
-//   3. the current navigation.js cache-buster
-// Every edit is mirrored to public/. Safe to re-run; it only rewrites files
-// that actually change. Run from the site root:
-//   node scripts/ensure-site-chrome.mjs                      # footer links + ads tag
-//   node scripts/ensure-site-chrome.mjs --nav-version 20260916   # also bump nav cache-buster
+// The shared layout layer. public/ is the only site tree, so this walks public/
+// and makes every indexable page carry the same chrome, without touching copy:
+//   1. GA4 (G-L34V5ZL59H) in <head>
+//   2. the AdSense loader in <head>
+//   3. footer bottom-bar links About / Contact / Privacy Policy / Terms
+//      (static HTML, so they do not depend on navigation.js running)
+//   4. the current navigation.js cache-buster (the header, sub-nav, mobile
+//      drawer and footer columns are all rendered by /assets/navigation.js)
+// Pages built by any scripts/build-*.mjs generator run through this afterwards,
+// so a generator never has to know about analytics or ads.
+// Safe to re-run; it only rewrites files that change. Run from the repo root:
+//   node scripts/ensure-site-chrome.mjs
+//   node scripts/ensure-site-chrome.mjs --nav-version 20261211   # bump nav cache-buster
+//   node scripts/ensure-site-chrome.mjs --check                  # list pages that need a fix, write nothing
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = process.cwd();
-// Cache-buster for /assets/navigation.js (served immutable). Defaults to whatever the
-// homepage already uses, so a plain run never bumps it; pass --nav-version YYYYMMDD
-// after editing navigation.js to roll every page forward.
+const repo = process.cwd();
+const site = path.join(repo, 'public');
 const argv = process.argv.slice(2);
-const NAV_VERSION = argv[argv.indexOf('--nav-version') + 1] && argv.includes('--nav-version')
-  ? argv[argv.indexOf('--nav-version') + 1]
-  : (fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/navigation\.js\?v=([0-9a-z]+)/) || [, '20260915'])[1];
+const CHECK = argv.includes('--check');
+const navArg = argv.includes('--nav-version') ? argv[argv.indexOf('--nav-version') + 1] : null;
+const NAV_VERSION = navArg
+  || (fs.readFileSync(path.join(site, 'index.html'), 'utf8').match(/navigation\.js\?v=([0-9a-z]+)/) || [, '20260915'])[1];
+
+const GA_ID = 'G-L34V5ZL59H';
+const GA_TAG = `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>`;
 const ADS_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6697313643773879" crossorigin="anonymous"></script>';
+// Add ['/blog/', 'Blog'] back once public/blog/index.html exists.
 const LEGAL = [
   ['/about.html', 'About'],
   ['/contact.html', 'Contact'],
-  ['/blog/', 'Blog'],
   ['/privacy.html', 'Privacy Policy'],
   ['/terms.html', 'Terms'],
 ];
-const SKIP_DIRS = new Set(['public', 'scripts', 'assets', 'node_modules', '.git', '.venv', 'extension', 'font-release', 'font-source', 'fonts', 'free-fonts']);
-const SKIP_FILES = /^(startupranking|yandex_|google)/;
+const SKIP_DIRS = new Set(['assets', 'extension', 'fonts']);
+const SKIP_FILES = /^(startupranking|yandex_|google|404\.html$)/;
 
 function* walk(dir) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -41,7 +48,27 @@ function* walk(dir) {
   }
 }
 
-const hrefKey = (h) => h.replace(/^\//, '').replace(/^blog$/, 'blog/');
+const isNoindex = (html) => /<meta[^>]+name="robots"[^>]*noindex/i.test(html)
+  || /http-equiv="refresh"/i.test(html); // a leftover redirect stub, not a page
+const hrefKey = (h) => h.replace(/^\//, '');
+
+function insertBeforeHeadEnd(html, tag) {
+  const i = html.indexOf('</head>');
+  if (i < 0) return null;
+  return html.slice(0, i) + tag + '\n' + html.slice(i);
+}
+
+function fixGa(html) {
+  if (html.includes(GA_ID)) return { html, changed: false };
+  const next = insertBeforeHeadEnd(html, GA_TAG);
+  return next ? { html: next, changed: true, what: 'ga4' } : { html, changed: false };
+}
+
+function fixAds(html) {
+  if (html.includes('adsbygoogle.js')) return { html, changed: false };
+  const next = insertBeforeHeadEnd(html, ADS_TAG);
+  return next ? { html: next, changed: true, what: 'adsense' } : { html, changed: false };
+}
 
 function fixFooterLinks(html) {
   const m = html.match(/<span class="footer-links">([\s\S]*?)<\/span>/);
@@ -49,52 +76,39 @@ function fixFooterLinks(html) {
   const inner = m[1];
   const anchors = [...inner.matchAll(/<a [^>]*href="([^"]+)"[^>]*>[\s\S]*?<\/a>/g)];
   const have = new Map(anchors.map((a) => [hrefKey(a[1]), a[0]]));
+  const missing = LEGAL.some(([h, label]) => have.get(hrefKey(h)) !== `<a href="${h}">${label}</a>`);
+  if (!missing) return { html, changed: false };
   const legalKeys = new Set(LEGAL.map(([h]) => hrefKey(h)));
   const rest = anchors.filter((a) => !legalKeys.has(hrefKey(a[1]))).map((a) => a[0]);
   const legal = LEGAL.map(([h, label]) => `<a href="${h}">${label}</a>`);
   const multiline = inner.includes('\n');
-  const sep = multiline ? '\n        ' : '';
   const rebuilt = multiline
-    ? `\n        ${[...legal, ...rest].join(sep)}\n      `
+    ? `\n        ${[...legal, ...rest].join('\n        ')}\n      `
     : [...legal, ...rest].join('');
-  // Only rewrite when a legal link is missing or labelled differently.
-  const missing = LEGAL.some(([h, label]) => have.get(hrefKey(h)) !== `<a href="${h}">${label}</a>`);
-  if (!missing) return { html, changed: false };
-  return { html: html.replace(m[0], `<span class="footer-links">${rebuilt}</span>`), changed: true };
-}
-
-function fixAds(html) {
-  if (html.includes('adsbygoogle.js')) return { html, changed: false };
-  if (/name="robots"[^>]*noindex/.test(html)) return { html, changed: false };
-  const i = html.indexOf('</head>');
-  if (i < 0) return { html, changed: false };
-  const indent = html.slice(0, i).match(/\n([ \t]*)[^\n]*$/)?.[1] ?? '  ';
-  return { html: html.slice(0, i) + `${ADS_TAG}\n${indent}`.replace(/^/, '') + html.slice(i), changed: true };
+  return { html: html.replace(m[0], `<span class="footer-links">${rebuilt}</span>`), changed: true, what: 'footer' };
 }
 
 function fixNavVersion(html) {
   const next = html.replace(/navigation\.js\?v=[0-9a-z]+/g, `navigation.js?v=${NAV_VERSION}`);
-  return { html: next, changed: next !== html };
+  return { html: next, changed: next !== html, what: 'nav-version' };
 }
 
 let touched = 0;
-for (const file of walk(root)) {
+for (const file of walk(site)) {
   const original = fs.readFileSync(file, 'utf8');
-  if (/name="robots"[^>]*noindex/.test(original)) continue;
+  if (isNoindex(original)) continue;
   let html = original;
-  let changed = false;
-  for (const fix of [fixFooterLinks, fixAds, fixNavVersion]) {
+  const what = [];
+  for (const fix of [fixGa, fixAds, fixFooterLinks, fixNavVersion]) {
     const r = fix(html);
     html = r.html;
-    changed ||= r.changed;
+    if (r.changed) what.push(r.what);
   }
-  if (!changed) continue;
-  const rel = path.relative(root, file);
-  fs.writeFileSync(file, html);
-  const mirror = path.join(root, 'public', rel);
-  fs.mkdirSync(path.dirname(mirror), { recursive: true });
-  fs.writeFileSync(mirror, html);
+  if (!what.length) continue;
   touched++;
-  console.log('updated', rel);
+  const rel = path.relative(site, file);
+  console.log(`${CHECK ? 'needs' : 'updated'} ${rel} (${what.join(', ')})`);
+  if (!CHECK) fs.writeFileSync(file, html);
 }
-console.log(`${touched} file(s) updated`);
+console.log(`${touched} file(s) ${CHECK ? 'need the shared chrome' : 'updated'}`);
+if (CHECK && touched) process.exit(1);

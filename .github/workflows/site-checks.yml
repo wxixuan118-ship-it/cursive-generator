@@ -1,0 +1,28 @@
+name: Site checks
+
+# Pushing to main deploys public/ right away, so this cannot stop a deploy: it marks
+# the commit red and emails the pusher. To block bad pages before they go live, open a
+# pull request (these checks run on it) or enable the pre-push hook:
+#   git config core.hooksPath .githooks
+
+on:
+  push:
+    paths: ["public/**", "redirects/**", "nginx.conf", "Dockerfile", "scripts/check-*.py", "scripts/redirects.py", "scripts/content-length-exempt.txt"]
+  pull_request:
+    paths: ["public/**", "redirects/**", "nginx.conf", "Dockerfile", "scripts/check-*.py", "scripts/redirects.py", "scripts/content-length-exempt.txt"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: No indexable page under 650 words
+        run: python3 scripts/check-content-length.py
+      - name: GA4, canonical, shared layout, internal links
+        run: python3 scripts/check-pages.py
+      - name: Redirect table has real targets and no chains
+        run: python3 scripts/redirects.py check

@@ -134,8 +134,7 @@ const common = {
 
 for (const p of Object.values(common)) {
   const html=renderClusterPage(p);
-  fs.writeFileSync(path.join(root,p.file),html);
   const mirror=path.join(root,'public',p.file);
   fs.writeFileSync(mirror,html);
 }
-console.log(`Built ${Object.keys(common).length} aesthetic cluster pages in root and public mirror.`);
+console.log(`Built ${Object.keys(common).length} aesthetic cluster pages in public/.`);

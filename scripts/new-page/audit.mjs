@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { root, DOMAIN, readConfig } from './lib.mjs';
+import { SITE_DIR, DOMAIN, readConfig } from './lib.mjs';
 
 const AUDIT = path.join(os.homedir(), '.claude/skills/onpage-audit/scripts/onpage_audit.py');
 const args = process.argv.slice(2);
@@ -29,7 +29,7 @@ if (target.endsWith('.html')) {
   jsonOut = cfg._configPath.replace(/\.json$/, '.audit.json');
 }
 const url = `${DOMAIN}/${path.basename(file)}`;
-const res = spawnSync('python3', [AUDIT, path.join(root, path.basename(file)), '-k', keyword, '--url', url, '--json', jsonOut, '--quiet-ngrams'], { encoding: 'utf8' });
+const res = spawnSync('python3', [AUDIT, path.join(SITE_DIR, path.basename(file)), '-k', keyword, '--url', url, '--json', jsonOut, '--quiet-ngrams'], { encoding: 'utf8' });
 if (!fs.existsSync(jsonOut)) { console.error(res.stdout, res.stderr); process.exit(2); }
 const rep = JSON.parse(fs.readFileSync(jsonOut, 'utf8'));
 

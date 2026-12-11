@@ -11,7 +11,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadEngine, root } from './lib.mjs';
+import { loadEngine, SITE_DIR } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i === -1 ? null : args[i + 1]; };
@@ -33,8 +33,8 @@ if (opt('--check')) {
 
 if (args.includes('--used')) {
   const usage = {};
-  for (const f of fs.readdirSync(root).filter((f) => f.endsWith('.html'))) {
-    const m = fs.readFileSync(path.join(root, f), 'utf8').match(/data-style-ids="([^"]+)"/);
+  for (const f of fs.readdirSync(SITE_DIR).filter((f) => f.endsWith('.html'))) {
+    const m = fs.readFileSync(path.join(SITE_DIR, f), 'utf8').match(/data-style-ids="([^"]+)"/);
     if (m) usage[f] = m[1].split(',');
   }
   console.log(JSON.stringify(usage, null, 2));

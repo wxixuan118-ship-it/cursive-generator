@@ -17,10 +17,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_FILE = ROOT / "font-source" / "ctg_signature_script" / "source.py"
-ASSET_DIR = ROOT / "assets" / "fonts" / "ctg-signature-script"
-PUBLIC_ASSET_DIR = ROOT / "public" / "assets" / "fonts" / "ctg-signature-script"
-PREVIEW_DIR = ROOT / "assets" / "previews"
-PUBLIC_PREVIEW_DIR = ROOT / "public" / "assets" / "previews"
+ASSET_DIR = ROOT / "public" / "assets" / "fonts" / "ctg-signature-script"
+PREVIEW_DIR = ROOT / "public" / "assets" / "previews"
 DIST_NAME = "CTGSignatureScript"
 
 
@@ -591,13 +589,7 @@ def build():
     }
     (ASSET_DIR / "build-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    if PUBLIC_ASSET_DIR.exists():
-        shutil.rmtree(PUBLIC_ASSET_DIR)
-    shutil.copytree(ASSET_DIR, PUBLIC_ASSET_DIR)
-    for target_dir in (PUBLIC_PREVIEW_DIR,):
-        target_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(primary_preview, PUBLIC_PREVIEW_DIR / primary_preview.name)
-    shutil.copy2(specimen_preview, PUBLIC_PREVIEW_DIR / specimen_preview.name)
+    # ASSET_DIR and PREVIEW_DIR are already inside public/, the served tree: no copy step.
 
     ttf_font = TTFont(str(ttf_path))
     name_table_font = ttf_font["name"]
@@ -609,7 +601,6 @@ def build():
         "contains_required_strings": all(ord(char) in ttf_font.getBestCmap() for char in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"),
     }
     (ASSET_DIR / "validation.json").write_text(json.dumps(validations, indent=2), encoding="utf-8")
-    shutil.copy2(ASSET_DIR / "validation.json", PUBLIC_ASSET_DIR / "validation.json")
 
 
 if __name__ == "__main__":

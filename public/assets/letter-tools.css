@@ -1,5 +1,5 @@
 /* letter-tools.css — generator + practice sheet blocks on the 26 letter pages */
-@font-face{font-family:"CTG Everly Script";src:url(/font-release/CTGEverlyScript-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"CTG Everly Script";src:url(/assets/fonts/ctg-everly-script/CTGEverlyScript.woff2) format("woff2");font-display:swap}
 
 .lt-tools{border-top:1px solid var(--line)}
 .lt-tools h2{margin-top:0}

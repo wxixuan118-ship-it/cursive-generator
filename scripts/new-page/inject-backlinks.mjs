@@ -12,7 +12,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { root, readConfig, writeMirrored, esc } from './lib.mjs';
+import { root, SITE_DIR, readConfig, writeMirrored, esc } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const cfg = readConfig(args.find((a) => !a.startsWith('--')) || '');
@@ -73,7 +73,7 @@ const jsStr = (v) => `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'
 
 const results = [];
 for (const file of from) {
-  const abs = path.join(root, file);
+  const abs = path.join(SITE_DIR, file);
   if (!fs.existsSync(abs)) { results.push({ file, status: 'missing' }); continue; }
   const html = fs.readFileSync(abs, 'utf8');
   const r = { file };
