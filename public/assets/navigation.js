@@ -1,4 +1,12 @@
 (function () {
+  // pvuv.ai labels clicks with the first 24 characters of the clicked button. On these
+  // result rows that is the visitor's own text, which must not leave the browser (see
+  // /privacy.html). A window capture listener runs before pvuv's document listener.
+  window.addEventListener("click", (event) => {
+    const output = event.target.closest?.('.lt-row, [role="button"]');
+    if (output) Object.defineProperty(output, "innerText", { value: "", configurable: true });
+  }, true);
+
   // Two audiences, two groups: Unicode font tools first, then learning
   // handwritten cursive (letters, worksheets). A thin divider separates them.
   const primary = [
