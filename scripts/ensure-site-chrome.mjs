@@ -1,6 +1,7 @@
 // The shared layout layer. public/ is the only site tree, so this walks public/
 // and makes every indexable page carry the same chrome, without touching copy:
-//   1. GA4 (G-L34V5ZL59H) in <head>
+//   1. GA4 (G-L34V5ZL59H) and pvuv.ai (gUFWPdL2) in <head>; pvuv also goes on
+//      noindex pages and 404.html, but not on redirect stubs
 //   2. the AdSense loader in <head>
 //   3. footer bottom-bar links About / Contact / Privacy Policy / Terms
 //      (static HTML, so they do not depend on navigation.js running)
@@ -26,6 +27,10 @@ const NAV_VERSION = navArg
 const GA_ID = 'G-L34V5ZL59H';
 const GA_TAG = `<script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>`;
+const PVUV_ID = 'gUFWPdL2';
+const PVUV_TAG = `<script defer src="https://www.pvuv.ai/f.js"
+        data-site="${PVUV_ID}"
+        data-api="https://in.pvuv.ai"></script>`;
 const ADS_TAG = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6697313643773879" crossorigin="anonymous"></script>';
 // Add ['/blog/', 'Blog'] back once public/blog/index.html exists.
 const LEGAL = [
@@ -35,7 +40,7 @@ const LEGAL = [
   ['/terms.html', 'Terms'],
 ];
 const SKIP_DIRS = new Set(['assets', 'extension', 'fonts']);
-const SKIP_FILES = /^(startupranking|yandex_|google|404\.html$)/;
+const SKIP_FILES = /^(startupranking|yandex_|google)/;
 
 function* walk(dir) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -48,8 +53,8 @@ function* walk(dir) {
   }
 }
 
-const isNoindex = (html) => /<meta[^>]+name="robots"[^>]*noindex/i.test(html)
-  || /http-equiv="refresh"/i.test(html); // a leftover redirect stub, not a page
+const isStub = (html) => /http-equiv="refresh"/i.test(html); // a leftover redirect stub, not a page
+const isNoindex = (html) => /<meta[^>]+name="robots"[^>]*noindex/i.test(html);
 const hrefKey = (h) => h.replace(/^\//, '');
 
 function insertBeforeHeadEnd(html, tag) {
@@ -62,6 +67,12 @@ function fixGa(html) {
   if (html.includes(GA_ID)) return { html, changed: false };
   const next = insertBeforeHeadEnd(html, GA_TAG);
   return next ? { html: next, changed: true, what: 'ga4' } : { html, changed: false };
+}
+
+function fixPvuv(html) {
+  if (html.includes(PVUV_ID)) return { html, changed: false };
+  const next = insertBeforeHeadEnd(html, PVUV_TAG);
+  return next ? { html: next, changed: true, what: 'pvuv' } : { html, changed: false };
 }
 
 function fixAds(html) {
@@ -96,10 +107,13 @@ function fixNavVersion(html) {
 let touched = 0;
 for (const file of walk(site)) {
   const original = fs.readFileSync(file, 'utf8');
-  if (isNoindex(original)) continue;
+  if (isStub(original)) continue;
+  const fixes = isNoindex(original) || path.basename(file) === '404.html'
+    ? [fixPvuv]
+    : [fixGa, fixPvuv, fixAds, fixFooterLinks, fixNavVersion];
   let html = original;
   const what = [];
-  for (const fix of [fixGa, fixAds, fixFooterLinks, fixNavVersion]) {
+  for (const fix of fixes) {
     const r = fix(html);
     html = r.html;
     if (r.changed) what.push(r.what);

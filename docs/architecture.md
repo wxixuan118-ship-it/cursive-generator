@@ -75,10 +75,11 @@ pre-push hook (`git config core.hooksPath .githooks`) and in CI (`.github/workfl
   into `<header class="site-header">`, `#nav-drawer` and `<footer class="site-footer">`.
   Pages only ship those empty shells plus the footer bottom bar.
 - `node scripts/ensure-site-chrome.mjs` is the shared layout pass. It adds GA4 (`G-L34V5ZL59H`),
+  pvuv.ai (`gUFWPdL2`, also on noindex pages and 404),
   the AdSense loader and the footer legal links to any indexable page missing them, and rolls
   the `navigation.js?v=` cache-buster. Run it after any generator, and with
   `--nav-version YYYYMMDD` after editing `navigation.js`.
-- `python3 scripts/check-pages.py` (pre-push, CI) fails on: missing GA4, canonical, header,
+- `python3 scripts/check-pages.py` (pre-push, CI) fails on: missing GA4, pvuv, canonical, header,
   footer, `navigation.js` or JSON-LD; any internal link (page or `navigation.js`) that 404s or
   hits a redirect; meta-refresh stubs in `public/`; `sitemap.xml` or `indexnow-urls.txt`
   entries that 404 or redirect.

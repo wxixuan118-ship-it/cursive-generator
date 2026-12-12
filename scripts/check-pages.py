@@ -3,6 +3,7 @@
 
 Every indexable page must have:
   - GA4 (G-L34V5ZL59H)                    -> fix: node scripts/ensure-site-chrome.mjs
+  - pvuv.ai analytics (gUFWPdL2)          -> fix: same script
   - a self-referencing canonical on www
   - <header class="site-header">, <footer class="site-footer"> and /assets/navigation.js
   - at least one JSON-LD block
@@ -24,6 +25,7 @@ ORIGIN = "https://www.cursive-text-generator.net"
 SKIP_DIRS = {"assets", "extension", "fonts"}
 SKIP_FILES = re.compile(r"^(startupranking|yandex_|google)")
 GA_ID = "G-L34V5ZL59H"
+PVUV_ID = "gUFWPdL2"
 
 
 def url_path(rel):
@@ -82,6 +84,8 @@ def main():
             pages += 1
             if GA_ID not in html:
                 problems.append(f"{rel}: no GA4 (run node scripts/ensure-site-chrome.mjs)")
+            if html.count(PVUV_ID) != 1:
+                problems.append(f"{rel}: pvuv tag found {html.count(PVUV_ID)} times, want 1 (run node scripts/ensure-site-chrome.mjs)")
             m = re.search(r'<link[^>]+rel="canonical"[^>]+href="([^"]+)"', html)
             want = ORIGIN + url_path(rel)
             if not m:
@@ -111,7 +115,7 @@ def main():
         print("\n".join(sorted(problems)))
         print(f"\n{len(problems)} problem(s) across public/ ({pages} indexable pages checked)")
         sys.exit(1)
-    print(f"{pages} indexable pages OK: GA4, canonical, shared layout, JSON-LD, internal links")
+    print(f"{pages} indexable pages OK: GA4, pvuv, canonical, shared layout, JSON-LD, internal links")
 
 
 if __name__ == "__main__":
